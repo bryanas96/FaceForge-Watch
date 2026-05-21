@@ -1,0 +1,514 @@
+Build a web app called FaceForge — a visual Garmin WatchFace builder with deep customization.
+Tech Stack: React + Vite, Tailwind CSS, Node.js/Express backend.
+
+1. Visual Canvas Editor
+	•	A real-time watch preview with accurate Garmin bezels (round and square)
+	•	Drag-and-drop data fields onto the watch face
+	•	Resize, reposition and layer fields freely
+	•	Device selector at the top changes bezel shape and resolution: Forerunner 165, 265, 965 / Fenix 7 / Epix Gen 2 / Venu 3
+2. Data Field Library (left panel)
+Users pick any combination of fields. Organized by category:
+	•	Time & Date: Time, Date, Sunrise/Sunset, Alarm
+	•	Health: HR, HR Zone, HRV, SpO2, Stress, Body Battery, Respiration Rate, Sleep Score
+	•	Fitness: Steps, Calories, Floors, Intensity Minutes, VO2Max, Recovery Time, Training Status, Training Load
+	•	Activity Metrics (per sport): Weekly distance (run / bike / swim / hike / ski), Weekly time, Weekly elevation
+	•	Goals: % of weekly goal per sport, custom countdown (e.g. race date, event)
+	•	Environment: Temperature, UV Index, Weather icon, Humidity
+	•	Device: Battery %, Battery icon, Notifications, Bluetooth status, Do Not Disturb
+	•	Custom Text: Static label the user types (e.g. “NEVER STOP”)
+3. Style Panel (right panel — per field)
+	•	Font family, size, weight, color
+	•	Text alignment and padding
+	•	Background shape per field: none, pill, circle, rounded rect
+	•	Opacity and z-index (layering)
+	•	For progress/goal fields: choose bar, arc, or ring style; choose color per sport
+4. Global Style Controls
+	•	Theme: Dark / Light / AMOLED Black
+	•	Background: solid color, gradient (with angle), or upload image
+	•	Accent color palette
+	•	Always-on display mode preview
+5. Preset Templates
+Ship with 6 starting templates the user can load and then customize:
+	•	Minimalist (time + date + battery)
+	•	Sport (HR + steps + training load + recovery)
+	•	Triathlete (weekly swim/bike/run km + race countdown + body battery)
+	•	Outdoor (weather + elevation + sunrise + UV)
+	•	Health (HRV + sleep + stress + SpO2)
+	•	Race Day (HR zone + VO2Max + pace + time)
+6. Export — Connect IQ Code Generator
+“Export” button generates a .zip with:
+	•	WatchFace.mc (Monkey C source, well-commented)
+	•	manifest.xml (targeting selected device)
+	•	resources/ folder (fonts, layouts)
+Ready to open in the Connect IQ SDK or sideload via Garmin Express.
+
+Build order:
+	1.	Watch canvas with drag-and-drop and live preview (placeholder values)
+	2.	Field library + style panel
+	3.	Device selector + bezel shapes
+	4.	Preset templates
+	5.	Monkey C export
+Start with step 1. Dark theme, clean and modern UI — think Figma meets Garmin Connect.
+
+
+Para o passo 5 considere:
+Build a Monkey C code generator for Garmin Connect IQ WatchFaces. It receives a JSON config object describing a watch face layout and outputs a ready-to-compile .zip file.
+
+Input: Layout JSON
+The generator receives a config like this:
+
+{
+  "device": "fenix7",
+  "theme": "dark",
+  "background": { "type": "solid", "color": "#000000" },
+  "fields": [
+    {
+      "id": "time",
+      "type": "TIME",
+      "x": 90, "y": 110,
+      "fontSize": 48,
+      "fontWeight": "bold",
+      "color": "#FFFFFF",
+      "align": "center"
+    },
+    {
+      "id": "hr",
+      "type": "HEART_RATE",
+      "x": 90, "y": 160,
+      "fontSize": 20,
+      "color": "#FF4444",
+      "backgroundShape": "pill",
+      "align": "center"
+    },
+    {
+      "id": "weekly_run",
+      "type": "WEEKLY_DISTANCE",
+      "sport": "run",
+      "unit": "km",
+      "x": 40, "y": 200,
+      "fontSize": 16,
+      "color": "#00FF88",
+      "progressStyle": "arc"
+    }
+  ]
+}
+
+
+Output: .zip with 4 files
+source/WatchFace.mc
+	•	Valid Monkey C class extending WatchUi.WatchFace
+	•	onUpdate() method that draws each field from the config
+	•	Use Toybox.ActivityMonitor, Toybox.UserProfile, Toybox.Weather, Toybox.Time for data
+	•	Map each field type to the correct Garmin API call:
+	•	TIME → Gregorian.info(Time.now(), Time.FORMAT_SHORT)
+	•	HEART_RATE → ActivityMonitor.getHeartRateHistory(1, true).next().heartRate
+	•	WEEKLY_DISTANCE → ActivityMonitor.getInfo().distance (filtered by sport)
+	•	BODY_BATTERY → UserProfile.getUser().stressScore (approximate)
+	•	WEATHER → Weather.getCurrentConditions()
+	•	etc.
+	•	Draw text with dc.drawText(x, y, font, value, justification)
+	•	Draw arcs/bars with dc.drawArc() and dc.fillRectangle()
+	•	Handle null/unavailable data gracefully (show -- as fallback)
+	•	Add a comment block above each section explaining what it does
+manifest.xml
+	•	Target the device from config (fenix7 → fen7, forerunner965 → fr965, etc.)
+	•	Set min-sdk to 4.0.0
+	•	Include required permissions: ActivityMonitor, UserProfile, Weather, SensorHistory
+	•	Set app type to watchface
+resources/layouts/layout.xml
+	•	Define font resources matching the fontSize values in the config
+	•	Use built-in Garmin fonts mapped by size: FONT_TINY, FONT_SMALL, FONT_MEDIUM, FONT_LARGE, FONT_NUMBER_MILD, FONT_NUMBER_MEDIUM, FONT_NUMBER_HOT
+resources/strings/strings.xml
+	•	Include any static custom text labels defined in the config (type CUSTOM_TEXT)
+
+API surface to expose:
+
+POST /api/generate
+Body: { layout: <JSON config> }
+Response: .zip file download (Content-Type: application/zip)
+
+
+Build with Node.js + Express. Use the archiver npm package to create the zip in memory and stream it as the response. No files written to disk.
+
+Field type mapping table to implement:
+
+
+> 
+> |type           |Garmin API                           |Fallback|
+> |---------------|-------------------------------------|--------|
+> |TIME           |`Time.now()`                         |–       |
+> |DATE           |`Gregorian.info()`                   |–       |
+> |HEART_RATE     |`ActivityMonitor.getHeartRateHistory`|–       |
+> |STEPS          |`ActivityMonitor.getInfo().steps`    |0       |
+> |CALORIES       |`ActivityMonitor.getInfo().calories` |0       |
+> |BODY_BATTERY   |`UserProfile` stress/recovery        |–       |
+> |BATTERY        |`System.getSystemStats().battery`    |–       |
+> |WEEKLY_DISTANCE|`ActivityMonitor.getInfo().distance` |0 km    |
+> |WEATHER        |`Weather.getCurrentConditions()`     |–       |
+> |SUNRISE        |`Weather.getSunrise()`               |–       |
+> |RECOVERY_TIME  |`UserProfile.getUser()`              |–       |
+> |VO2MAX         |`UserProfile.getUser()`              |–       |
+> |CUSTOM_TEXT    |static string from config            |“”      |
+
+Start by building the /api/generate endpoint with the TIME, HEART_RATE, STEPS, BATTERY and CUSTOM_TEXT field types working end-to-end. Validate the output compiles without errors in the Connect IQ SDK before adding more field types.
+
+
+Aqui vai o contrato json completo entre os sistemas:
+
+Define and document the canonical Layout JSON schema that connects the FaceForge visual builder to the Monkey C code generator. This JSON is the single source of truth — the builder writes it, the generator reads it.
+
+Full Schema (TypeScript interface for reference):
+
+interface LayoutConfig {
+  version: "1.0";
+  meta: {
+    name: string;              // "My Triathlon Face"
+    author?: string;
+    createdAt: string;         // ISO 8601
+    presetBase?: string;       // "triathlete" | "minimalist" | etc
+  };
+
+  device: {
+    id: DeviceId;
+    shape: "round" | "square";
+    width: number;             // pixels, e.g. 260
+    height: number;            // pixels, e.g. 260
+  };
+
+  display: {
+    theme: "dark" | "light" | "amoled";
+    alwaysOnMode: boolean;
+    background: Background;
+  };
+
+  fields: Field[];
+}
+
+// ─── DEVICE IDs ───────────────────────────────────────────
+
+type DeviceId =
+  | "forerunner165"   // 227x227, round
+  | "forerunner265"   // 260x260, round
+  | "forerunner965"   // 260x260, round
+  | "fenix7"          // 260x260, round
+  | "fenix7s"         // 240x240, round
+  | "epix2"           // 390x390, round
+  | "venu3"           // 454x454, round
+  | "vivoactive5"     // 390x390, square
+
+// ─── BACKGROUND ───────────────────────────────────────────
+
+type Background =
+  | { type: "solid"; color: string }
+  | { type: "gradient"; colorStart: string; colorEnd: string; angle: number }
+  | { type: "image"; assetId: string }
+
+// ─── FIELDS ───────────────────────────────────────────────
+
+type Field =
+  | TimeField
+  | DateField
+  | HeartRateField
+  | StepsField
+  | CaloriesField
+  | BatteryField
+  | BodyBatteryField
+  | WeeklyDistanceField
+  | WeeklyDurationField
+  | WeeklyGoalField
+  | WeatherField
+  | SunriseField
+  | RecoveryTimeField
+  | Vo2MaxField
+  | TrainingLoadField
+  | TrainingStatusField
+  | HrvField
+  | Spo2Field
+  | StressField
+  | CountdownField
+  | CustomTextField
+
+// ─── BASE (all fields extend this) ────────────────────────
+
+interface BaseField {
+  id: string;                  // unique, e.g. "field_01"
+  type: FieldType;
+  x: number;                   // px from top-left of canvas
+  y: number;
+  width?: number;              // bounding box, optional
+  height?: number;
+  zIndex: number;              // layering order
+  visible: boolean;
+  style: FieldStyle;
+}
+
+interface FieldStyle {
+  fontSize: number;            // e.g. 32
+  fontWeight: "normal" | "bold";
+  fontFamily?: string;         // mapped to Garmin built-in fonts
+  color: string;               // hex
+  align: "left" | "center" | "right";
+  opacity?: number;            // 0–1
+  padding?: number;
+  backgroundShape?: "none" | "circle" | "pill" | "roundedRect";
+  backgroundColor?: string;
+  borderColor?: string;
+  borderWidth?: number;
+  prefix?: string;             // e.g. "❤ "
+  suffix?: string;             // e.g. " bpm"
+}
+
+// ─── FIELD TYPES ──────────────────────────────────────────
+
+interface TimeField extends BaseField {
+  type: "TIME";
+  format: "12h" | "24h";
+  showSeconds: boolean;
+}
+
+interface DateField extends BaseField {
+  type: "DATE";
+  format: string;              // e.g. "ddd DD MMM"
+}
+
+interface HeartRateField extends BaseField {
+  type: "HEART_RATE";
+  showZone: boolean;
+  zoneColors?: string[];       // 5 hex colors, one per HR zone
+}
+
+interface StepsField extends BaseField {
+  type: "STEPS";
+  showGoal: boolean;
+}
+
+interface CaloriesField extends BaseField {
+  type: "CALORIES";
+}
+
+interface BatteryField extends BaseField {
+  type: "BATTERY";
+  displayAs: "percent" | "icon" | "both";
+  lowThresholdColor?: string;  // hex, e.g. "#FF0000" below 20%
+}
+
+interface BodyBatteryField extends BaseField {
+  type: "BODY_BATTERY";
+  progressStyle?: ProgressStyle;
+}
+
+interface WeeklyDistanceField extends BaseField {
+  type: "WEEKLY_DISTANCE";
+  sport: Sport;
+  unit: "km" | "mi" | "m" | "yd";
+  showIcon: boolean;           // e.g. 🏊 before value
+  progressStyle?: ProgressStyle;
+  goal?: number;               // weekly goal in same unit
+  goalColor?: string;
+}
+
+interface WeeklyDurationField extends BaseField {
+  type: "WEEKLY_DURATION";
+  sport: Sport;
+  format: "hm" | "minutes";   // "2h 30m" or "150 min"
+}
+
+interface WeeklyGoalField extends BaseField {
+  type: "WEEKLY_GOAL";
+  sport: Sport;
+  metric: "distance" | "duration" | "calories";
+  goal: number;
+  unit: string;
+  progressStyle: ProgressStyle;
+  colors: {
+    background: string;
+    fill: string;
+    text: string;
+  };
+}
+
+interface WeatherField extends BaseField {
+  type: "WEATHER";
+  show: ("icon" | "temp" | "humidity" | "uvIndex" | "condition")[];
+  unit: "C" | "F";
+}
+
+interface SunriseField extends BaseField {
+  type: "SUNRISE";
+  show: "sunrise" | "sunset" | "both";
+}
+
+interface RecoveryTimeField extends BaseField {
+  type: "RECOVERY_TIME";
+}
+
+interface Vo2MaxField extends BaseField {
+  type: "VO2MAX";
+  sport: "run" | "bike";
+}
+
+interface TrainingLoadField extends BaseField {
+  type: "TRAINING_LOAD";
+  progressStyle?: ProgressStyle;
+}
+
+interface TrainingStatusField extends BaseField {
+  type: "TRAINING_STATUS";  // "Productive", "Maintaining", etc.
+}
+
+interface HrvField extends BaseField {
+  type: "HRV";
+}
+
+interface Spo2Field extends BaseField {
+  type: "SPO2";
+}
+
+interface StressField extends BaseField {
+  type: "STRESS";
+  progressStyle?: ProgressStyle;
+}
+
+interface CountdownField extends BaseField {
+  type: "COUNTDOWN";
+  targetDate: string;          // ISO 8601 date, e.g. "2025-10-19"
+  label: string;               // e.g. "Kona"
+  format: "days" | "weeks" | "daysAndHours";
+}
+
+interface CustomTextField extends BaseField {
+  type: "CUSTOM_TEXT";
+  text: string;                // e.g. "NEVER STOP"
+}
+
+// ─── SHARED TYPES ─────────────────────────────────────────
+
+type Sport = "run" | "bike" | "swim" | "hike" | "ski" | "all";
+
+type ProgressStyle =
+  | { shape: "bar"; width: number; height: number; radius?: number }
+  | { shape: "arc"; radius: number; thickness: number; startAngle: number; endAngle: number }
+  | { shape: "ring"; radius: number; thickness: number }
+
+
+Example: Triathlete Layout
+
+{
+  "version": "1.0",
+  "meta": {
+    "name": "Triathlete Week",
+    "createdAt": "2025-10-01T08:00:00Z",
+    "presetBase": "triathlete"
+  },
+  "device": {
+    "id": "fenix7",
+    "shape": "round",
+    "width": 260,
+    "height": 260
+  },
+  "display": {
+    "theme": "amoled",
+    "alwaysOnMode": false,
+    "background": { "type": "solid", "color": "#000000" }
+  },
+  "fields": [
+    {
+      "id": "f_time",
+      "type": "TIME",
+      "x": 130, "y": 90,
+      "zIndex": 1,
+      "visible": true,
+      "format": "24h",
+      "showSeconds": false,
+      "style": {
+        "fontSize": 52,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center"
+      }
+    },
+    {
+      "id": "f_swim",
+      "type": "WEEKLY_DISTANCE",
+      "sport": "swim",
+      "unit": "km",
+      "showIcon": true,
+      "goal": 8,
+      "x": 40, "y": 155,
+      "zIndex": 2,
+      "visible": true,
+      "progressStyle": { "shape": "arc", "radius": 18, "thickness": 4, "startAngle": 0, "endAngle": 360 },
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "normal",
+        "color": "#38BDF8",
+        "align": "center",
+        "prefix": "🏊 "
+      }
+    },
+    {
+      "id": "f_bike",
+      "type": "WEEKLY_DISTANCE",
+      "sport": "bike",
+      "unit": "km",
+      "showIcon": true,
+      "goal": 150,
+      "x": 130, "y": 155,
+      "zIndex": 2,
+      "visible": true,
+      "progressStyle": { "shape": "arc", "radius": 18, "thickness": 4, "startAngle": 0, "endAngle": 360 },
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "normal",
+        "color": "#FB923C",
+        "align": "center",
+        "prefix": "🚴 "
+      }
+    },
+    {
+      "id": "f_run",
+      "type": "WEEKLY_DISTANCE",
+      "sport": "run",
+      "unit": "km",
+      "showIcon": true,
+      "goal": 40,
+      "x": 220, "y": 155,
+      "zIndex": 2,
+      "visible": true,
+      "progressStyle": { "shape": "arc", "radius": 18, "thickness": 4, "startAngle": 0, "endAngle": 360 },
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "normal",
+        "color": "#4ADE80",
+        "align": "center",
+        "prefix": "🏃 "
+      }
+    },
+    {
+      "id": "f_kona",
+      "type": "COUNTDOWN",
+      "targetDate": "2025-10-19",
+      "label": "Kona",
+      "format": "days",
+      "x": 130, "y": 210,
+      "zIndex": 2,
+      "visible": true,
+      "style": {
+        "fontSize": 12,
+        "fontWeight": "normal",
+        "color": "#A78BFA",
+        "align": "center",
+        "suffix": "d → Kona"
+      }
+    }
+  ]
+}
+
+
+Implementation instructions:
+	1.	Create this schema as a TypeScript file src/types/LayoutConfig.ts shared between builder and generator
+	2.	In the builder, every canvas action (drag, resize, style change) updates a useState<LayoutConfig> object
+	3.	The “Export” button serializes this state to JSON and sends it to POST /api/generate
+	4.	The generator validates the JSON against this schema (use zod) before generating code
+	5.	If validation fails, return a 400 with a list of which fields are malformed
+	6.	Store the JSON in localStorage as autosave — key: faceforge_autosave
