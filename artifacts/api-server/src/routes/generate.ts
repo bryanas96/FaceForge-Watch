@@ -575,9 +575,12 @@ function generateFieldCode(field: Field): string {
     }
     case "CUSTOM_TEXT": {
       const text = (field as { text: string }).text || "";
+      // JSON.stringify produces a properly escaped Monkey C string literal
+      // (handles \, ", \n, \r, \t and all other special chars)
+      const escapedText = JSON.stringify(text);
       dataCode = `
         // CUSTOM_TEXT: Static label
-        var timeValue = ${prefix} + "${text.replace(/"/g, '\\"')}" + ${suffix};`;
+        var timeValue = ${prefix} + ${escapedText} + ${suffix};`;
       break;
     }
     default: {

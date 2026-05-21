@@ -451,6 +451,8 @@ function FieldSpecificEditor({
   }
 
   if (field.type === "HEART_RATE") {
+    const defaultZoneColors = ["#60A5FA", "#4ADE80", "#FACC15", "#FB923C", "#EF4444"];
+    const zoneColors = field.zoneColors ?? defaultZoneColors;
     return (
       <Section title="Heart Rate">
         <Row label="Show Zone">
@@ -463,6 +465,19 @@ function FieldSpecificEditor({
             {field.showZone ? "On" : "Off"}
           </Button>
         </Row>
+        {field.showZone &&
+          [1, 2, 3, 4, 5].map((z, i) => (
+            <Row key={z} label={`Zone ${z}`}>
+              <ColorInput
+                value={zoneColors[i] ?? "#FFFFFF"}
+                onChange={(v) => {
+                  const next = [...zoneColors];
+                  next[i] = v;
+                  updField({ zoneColors: next });
+                }}
+              />
+            </Row>
+          ))}
       </Section>
     );
   }
@@ -486,6 +501,12 @@ function FieldSpecificEditor({
               ))}
             </SelectContent>
           </Select>
+        </Row>
+        <Row label="Low Color">
+          <ColorInput
+            value={field.lowThresholdColor ?? "#EF4444"}
+            onChange={(v) => updField({ lowThresholdColor: v })}
+          />
         </Row>
       </Section>
     );
@@ -521,6 +542,18 @@ function FieldSpecificEditor({
               ))}
             </SelectContent>
           </Select>
+        </Row>
+        <Row label="Goal">
+          <Input
+            type="number"
+            value={field.goal ?? ""}
+            onChange={(e) =>
+              updField({ goal: e.target.value ? Number(e.target.value) : undefined })
+            }
+            className="h-6 text-xs w-16 px-1.5"
+            placeholder="e.g. 50"
+          />
+          <span className="text-xs text-muted-foreground">{field.unit}</span>
         </Row>
         <Row label="Icon">
           <Button
@@ -802,6 +835,15 @@ function GlobalStylePanel({
             </Row>
           </>
         )}
+      </Section>
+      <Separator />
+      <Section title="Accent Color">
+        <Row label="Color">
+          <ColorInput
+            value={config.display.accentColor ?? "#3B82F6"}
+            onChange={(v) => updateDisplay({ accentColor: v })}
+          />
+        </Row>
       </Section>
       <Separator />
       <Section title="Info">

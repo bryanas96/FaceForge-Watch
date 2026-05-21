@@ -291,6 +291,7 @@ export const LayoutConfigSchema = z.object({
     theme: z.enum(["dark", "light", "amoled"]),
     alwaysOnMode: z.boolean(),
     background: BackgroundSchema,
+    accentColor: z.string().optional(),
   }),
   fields: z.array(FieldSchema),
 });
