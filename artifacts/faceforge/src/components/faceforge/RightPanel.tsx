@@ -281,7 +281,7 @@ function ProgressStyleEditor({
 }) {
   if (!PROGRESS_CAPABLE_TYPES.has(field.type)) return null;
 
-  const ps = (field as Record<string, unknown>).progressStyle as
+  const ps = (field as unknown as Record<string, unknown>).progressStyle as
     | { shape: "bar"; width: number; height: number; radius?: number }
     | { shape: "arc"; radius: number; thickness: number; startAngle: number; endAngle: number }
     | { shape: "ring"; radius: number; thickness: number }

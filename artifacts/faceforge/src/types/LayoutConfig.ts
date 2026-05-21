@@ -1,41 +1,26 @@
-export type DeviceId =
-  | "forerunner165"
-  | "forerunner265"
-  | "forerunner965"
-  | "fenix7"
-  | "fenix7s"
-  | "epix2"
-  | "venu3"
-  | "vivoactive5";
+// Core types come from the shared @workspace/api-zod package (lib/api-zod/src/layoutConfig.ts).
+// Frontend-specific helpers (DEVICES, FIELD_PLACEHOLDER, FIELD_CATEGORIES, createDefaultField)
+// live here and import from that shared location.
 
-export type Sport = "run" | "bike" | "swim" | "hike" | "ski" | "all";
+export type {
+  LayoutConfig,
+  Field,
+  FieldStyle,
+  Background,
+  ProgressStyle,
+  DeviceId,
+  Sport,
+} from "@workspace/api-zod";
 
-export type ProgressStyle =
-  | { shape: "bar"; width: number; height: number; radius?: number }
-  | {
-      shape: "arc";
-      radius: number;
-      thickness: number;
-      startAngle: number;
-      endAngle: number;
-    }
-  | { shape: "ring"; radius: number; thickness: number };
+export {
+  LayoutConfigSchema,
+  FieldSchema,
+  FieldStyleSchema,
+  ProgressStyleSchema,
+  BackgroundSchema,
+} from "@workspace/api-zod";
 
-export interface FieldStyle {
-  fontSize: number;
-  fontWeight: "normal" | "bold";
-  fontFamily?: string;
-  color: string;
-  align: "left" | "center" | "right";
-  opacity?: number;
-  padding?: number;
-  backgroundShape?: "none" | "circle" | "pill" | "roundedRect";
-  backgroundColor?: string;
-  borderColor?: string;
-  borderWidth?: number;
-  prefix?: string;
-  suffix?: string;
-}
+import type { Field, DeviceId } from "@workspace/api-zod";
 
 export interface BaseField {
   id: string;
@@ -46,232 +31,21 @@ export interface BaseField {
   height?: number;
   zIndex: number;
   visible: boolean;
-  style: FieldStyle;
-}
-
-export interface TimeField extends BaseField {
-  type: "TIME";
-  format: "12h" | "24h";
-  showSeconds: boolean;
-}
-
-export interface DateField extends BaseField {
-  type: "DATE";
-  format: string;
-}
-
-export interface HeartRateField extends BaseField {
-  type: "HEART_RATE";
-  showZone: boolean;
-  zoneColors?: string[];
-}
-
-export interface StepsField extends BaseField {
-  type: "STEPS";
-  showGoal: boolean;
-}
-
-export interface CaloriesField extends BaseField {
-  type: "CALORIES";
-}
-
-export interface BatteryField extends BaseField {
-  type: "BATTERY";
-  displayAs: "percent" | "icon" | "both";
-  lowThresholdColor?: string;
-}
-
-export interface BodyBatteryField extends BaseField {
-  type: "BODY_BATTERY";
-  progressStyle?: ProgressStyle;
-}
-
-export interface WeeklyDistanceField extends BaseField {
-  type: "WEEKLY_DISTANCE";
-  sport: Sport;
-  unit: "km" | "mi" | "m" | "yd";
-  showIcon: boolean;
-  progressStyle?: ProgressStyle;
-  goal?: number;
-  goalColor?: string;
-}
-
-export interface WeeklyDurationField extends BaseField {
-  type: "WEEKLY_DURATION";
-  sport: Sport;
-  format: "hm" | "minutes";
-}
-
-export interface WeeklyGoalField extends BaseField {
-  type: "WEEKLY_GOAL";
-  sport: Sport;
-  metric: "distance" | "duration" | "calories";
-  goal: number;
-  unit: string;
-  progressStyle: ProgressStyle;
-  colors: { background: string; fill: string; text: string };
-}
-
-export interface WeatherField extends BaseField {
-  type: "WEATHER";
-  show: ("icon" | "temp" | "humidity" | "uvIndex" | "condition")[];
-  unit: "C" | "F";
-}
-
-export interface SunriseField extends BaseField {
-  type: "SUNRISE";
-  show: "sunrise" | "sunset" | "both";
-}
-
-export interface RecoveryTimeField extends BaseField {
-  type: "RECOVERY_TIME";
-}
-
-export interface Vo2MaxField extends BaseField {
-  type: "VO2MAX";
-  sport: "run" | "bike";
-}
-
-export interface TrainingLoadField extends BaseField {
-  type: "TRAINING_LOAD";
-  progressStyle?: ProgressStyle;
-}
-
-export interface TrainingStatusField extends BaseField {
-  type: "TRAINING_STATUS";
-}
-
-export interface HrvField extends BaseField {
-  type: "HRV";
-}
-
-export interface Spo2Field extends BaseField {
-  type: "SPO2";
-}
-
-export interface StressField extends BaseField {
-  type: "STRESS";
-  progressStyle?: ProgressStyle;
-}
-
-export interface CountdownField extends BaseField {
-  type: "COUNTDOWN";
-  targetDate: string;
-  label: string;
-  format: "days" | "weeks" | "daysAndHours";
-}
-
-export interface CustomTextField extends BaseField {
-  type: "CUSTOM_TEXT";
-  text: string;
-}
-
-export interface FloorsField extends BaseField {
-  type: "FLOORS";
-}
-
-export interface IntensityMinutesField extends BaseField {
-  type: "INTENSITY_MINUTES";
-  progressStyle?: ProgressStyle;
-}
-
-export interface AlarmField extends BaseField {
-  type: "ALARM";
-}
-
-export interface TemperatureField extends BaseField {
-  type: "TEMPERATURE";
-  unit: "C" | "F";
-}
-
-export interface UvIndexField extends BaseField {
-  type: "UV_INDEX";
-}
-
-export interface HumidityField extends BaseField {
-  type: "HUMIDITY";
-}
-
-export interface NotificationsField extends BaseField {
-  type: "NOTIFICATIONS";
-}
-
-export interface BluetoothField extends BaseField {
-  type: "BLUETOOTH";
-}
-
-export interface DoNotDisturbField extends BaseField {
-  type: "DO_NOT_DISTURB";
-}
-
-export interface SleepScoreField extends BaseField {
-  type: "SLEEP_SCORE";
-  progressStyle?: ProgressStyle;
-}
-
-export interface RespirationRateField extends BaseField {
-  type: "RESPIRATION_RATE";
-}
-
-export type Field =
-  | TimeField
-  | DateField
-  | HeartRateField
-  | StepsField
-  | CaloriesField
-  | BatteryField
-  | BodyBatteryField
-  | WeeklyDistanceField
-  | WeeklyDurationField
-  | WeeklyGoalField
-  | WeatherField
-  | SunriseField
-  | RecoveryTimeField
-  | Vo2MaxField
-  | TrainingLoadField
-  | TrainingStatusField
-  | HrvField
-  | Spo2Field
-  | StressField
-  | CountdownField
-  | CustomTextField
-  | FloorsField
-  | IntensityMinutesField
-  | AlarmField
-  | TemperatureField
-  | UvIndexField
-  | HumidityField
-  | NotificationsField
-  | BluetoothField
-  | DoNotDisturbField
-  | SleepScoreField
-  | RespirationRateField;
-
-export type Background =
-  | { type: "solid"; color: string }
-  | { type: "gradient"; colorStart: string; colorEnd: string; angle: number }
-  | { type: "image"; assetId: string };
-
-export interface LayoutConfig {
-  version: "1.0";
-  meta: {
-    name: string;
-    author?: string;
-    createdAt: string;
-    presetBase?: string;
+  style: {
+    fontSize: number;
+    fontWeight: "normal" | "bold";
+    fontFamily?: string;
+    color: string;
+    align: "left" | "center" | "right";
+    opacity?: number;
+    padding?: number;
+    backgroundShape?: "none" | "circle" | "pill" | "roundedRect";
+    backgroundColor?: string;
+    borderColor?: string;
+    borderWidth?: number;
+    prefix?: string;
+    suffix?: string;
   };
-  device: {
-    id: DeviceId;
-    shape: "round" | "square";
-    width: number;
-    height: number;
-  };
-  display: {
-    theme: "dark" | "light" | "amoled";
-    alwaysOnMode: boolean;
-    background: Background;
-  };
-  fields: Field[];
 }
 
 export const DEVICES: Record<
@@ -409,19 +183,19 @@ export function createDefaultField(type: string): Field {
 
   switch (type) {
     case "TIME":
-      return { ...base, type: "TIME", format: "24h", showSeconds: false } as TimeField;
+      return { ...base, type: "TIME", format: "24h", showSeconds: false } as Field;
     case "DATE":
-      return { ...base, type: "DATE", format: "ddd DD MMM" } as DateField;
+      return { ...base, type: "DATE", format: "ddd DD MMM" } as Field;
     case "HEART_RATE":
-      return { ...base, type: "HEART_RATE", showZone: false } as HeartRateField;
+      return { ...base, type: "HEART_RATE", showZone: false } as Field;
     case "STEPS":
-      return { ...base, type: "STEPS", showGoal: false } as StepsField;
+      return { ...base, type: "STEPS", showGoal: false } as Field;
     case "CALORIES":
-      return { ...base, type: "CALORIES" } as CaloriesField;
+      return { ...base, type: "CALORIES" } as Field;
     case "BATTERY":
-      return { ...base, type: "BATTERY", displayAs: "percent" } as BatteryField;
+      return { ...base, type: "BATTERY", displayAs: "percent" } as Field;
     case "BODY_BATTERY":
-      return { ...base, type: "BODY_BATTERY" } as BodyBatteryField;
+      return { ...base, type: "BODY_BATTERY" } as Field;
     case "WEEKLY_DISTANCE":
       return {
         ...base,
@@ -429,14 +203,14 @@ export function createDefaultField(type: string): Field {
         sport: "run",
         unit: "km",
         showIcon: false,
-      } as WeeklyDistanceField;
+      } as Field;
     case "WEEKLY_DURATION":
       return {
         ...base,
         type: "WEEKLY_DURATION",
         sport: "run",
         format: "hm",
-      } as WeeklyDurationField;
+      } as Field;
     case "WEEKLY_GOAL":
       return {
         ...base,
@@ -447,30 +221,30 @@ export function createDefaultField(type: string): Field {
         unit: "km",
         progressStyle: { shape: "arc", radius: 30, thickness: 6, startAngle: 0, endAngle: 360 },
         colors: { background: "#333333", fill: "#4ADE80", text: "#FFFFFF" },
-      } as WeeklyGoalField;
+      } as Field;
     case "WEATHER":
       return {
         ...base,
         type: "WEATHER",
         show: ["temp"],
         unit: "C",
-      } as WeatherField;
+      } as Field;
     case "SUNRISE":
-      return { ...base, type: "SUNRISE", show: "sunrise" } as SunriseField;
+      return { ...base, type: "SUNRISE", show: "sunrise" } as Field;
     case "RECOVERY_TIME":
-      return { ...base, type: "RECOVERY_TIME" } as RecoveryTimeField;
+      return { ...base, type: "RECOVERY_TIME" } as Field;
     case "VO2MAX":
-      return { ...base, type: "VO2MAX", sport: "run" } as Vo2MaxField;
+      return { ...base, type: "VO2MAX", sport: "run" } as Field;
     case "TRAINING_LOAD":
-      return { ...base, type: "TRAINING_LOAD" } as TrainingLoadField;
+      return { ...base, type: "TRAINING_LOAD" } as Field;
     case "TRAINING_STATUS":
-      return { ...base, type: "TRAINING_STATUS" } as TrainingStatusField;
+      return { ...base, type: "TRAINING_STATUS" } as Field;
     case "HRV":
-      return { ...base, type: "HRV" } as HrvField;
+      return { ...base, type: "HRV" } as Field;
     case "SPO2":
-      return { ...base, type: "SPO2" } as Spo2Field;
+      return { ...base, type: "SPO2" } as Field;
     case "STRESS":
-      return { ...base, type: "STRESS" } as StressField;
+      return { ...base, type: "STRESS" } as Field;
     case "COUNTDOWN":
       return {
         ...base,
@@ -480,32 +254,32 @@ export function createDefaultField(type: string): Field {
           .split("T")[0],
         label: "Event",
         format: "days",
-      } as CountdownField;
+      } as Field;
     case "CUSTOM_TEXT":
-      return { ...base, type: "CUSTOM_TEXT", text: "NEVER STOP" } as CustomTextField;
+      return { ...base, type: "CUSTOM_TEXT", text: "NEVER STOP" } as Field;
     case "FLOORS":
-      return { ...base, type: "FLOORS" } as FloorsField;
+      return { ...base, type: "FLOORS" } as Field;
     case "INTENSITY_MINUTES":
-      return { ...base, type: "INTENSITY_MINUTES" } as IntensityMinutesField;
+      return { ...base, type: "INTENSITY_MINUTES" } as Field;
     case "ALARM":
-      return { ...base, type: "ALARM" } as AlarmField;
+      return { ...base, type: "ALARM" } as Field;
     case "TEMPERATURE":
-      return { ...base, type: "TEMPERATURE", unit: "C" } as TemperatureField;
+      return { ...base, type: "TEMPERATURE", unit: "C" } as Field;
     case "UV_INDEX":
-      return { ...base, type: "UV_INDEX" } as UvIndexField;
+      return { ...base, type: "UV_INDEX" } as Field;
     case "HUMIDITY":
-      return { ...base, type: "HUMIDITY" } as HumidityField;
+      return { ...base, type: "HUMIDITY" } as Field;
     case "NOTIFICATIONS":
-      return { ...base, type: "NOTIFICATIONS" } as NotificationsField;
+      return { ...base, type: "NOTIFICATIONS" } as Field;
     case "BLUETOOTH":
-      return { ...base, type: "BLUETOOTH" } as BluetoothField;
+      return { ...base, type: "BLUETOOTH" } as Field;
     case "DO_NOT_DISTURB":
-      return { ...base, type: "DO_NOT_DISTURB" } as DoNotDisturbField;
+      return { ...base, type: "DO_NOT_DISTURB" } as Field;
     case "SLEEP_SCORE":
-      return { ...base, type: "SLEEP_SCORE" } as SleepScoreField;
+      return { ...base, type: "SLEEP_SCORE" } as Field;
     case "RESPIRATION_RATE":
-      return { ...base, type: "RESPIRATION_RATE" } as RespirationRateField;
+      return { ...base, type: "RESPIRATION_RATE" } as Field;
     default:
-      return base as Field;
+      return base as unknown as Field;
   }
 }

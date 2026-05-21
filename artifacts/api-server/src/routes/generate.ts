@@ -10,9 +10,9 @@ const DEVICE_MAP: Record<string, string> = {
   forerunner165: "fr165",
   forerunner265: "fr265",
   forerunner965: "fr965",
-  fenix7: "fenix7",
-  fenix7s: "fenix7s",
-  epix2: "epix2",
+  fenix7: "fen7",
+  fenix7s: "fen7s",
+  epix2: "epixGen2",
   venu3: "venu3",
   vivoactive5: "vivoactive5",
 };
@@ -132,10 +132,25 @@ function generateFieldCode(field: Field): string {
   switch (field.type) {
     // ── Time & Date ─────────────────────────────────────────────────
     case "TIME": {
-      const fmt = field.format === "12h" ? "Time.FORMAT_SHORT" : "Time.FORMAT_SHORT";
+      const is12h = field.format === "12h";
       const showSec = field.showSeconds;
-      dataCode = `
-        // TIME: Draw current time
+      if (is12h) {
+        dataCode = `
+        // TIME (12h): Draw current time in 12-hour format
+        var now = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        var hour12 = now.hour % 12;
+        if (hour12 == 0) { hour12 = 12; }
+        var ampm = now.hour < 12 ? "AM" : "PM";
+        var timeStr;
+        if (${showSec}) {
+            timeStr = Lang.format("$1$:$2$:$3$ $4$", [hour12.format("%d"), now.min.format("%02d"), now.sec.format("%02d"), ampm]);
+        } else {
+            timeStr = Lang.format("$1$:$2$ $3$", [hour12.format("%d"), now.min.format("%02d"), ampm]);
+        }
+        var timeValue = ${prefix} + timeStr + ${suffix};`;
+      } else {
+        dataCode = `
+        // TIME (24h): Draw current time in 24-hour format
         var now = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         var timeStr;
         if (${showSec}) {
@@ -144,6 +159,7 @@ function generateFieldCode(field: Field): string {
             timeStr = Lang.format("$1$:$2$", [now.hour.format("%02d"), now.min.format("%02d")]);
         }
         var timeValue = ${prefix} + timeStr + ${suffix};`;
+      }
       break;
     }
     case "DATE": {
@@ -389,14 +405,26 @@ function generateFieldCode(field: Field): string {
     case "COUNTDOWN": {
       const targetDate = field.targetDate;
       const label = field.label;
+      const cdFmt = field.format;
+      let cdDisplayCode = "";
+      if (cdFmt === "weeks") {
+        cdDisplayCode = `var weeksLeft = (daysLeft / 7).toNumber();
+        var cdValue = weeksLeft > 0 ? weeksLeft.toString() + "w" : "This week";`;
+      } else if (cdFmt === "daysAndHours") {
+        cdDisplayCode = `var totalHours = (diff.value() / 3600).toNumber();
+        var days = (totalHours / 24).toNumber();
+        var hours = totalHours % 24;
+        var cdValue = days > 0 ? days.toString() + "d " + hours.toString() + "h" : (hours > 0 ? hours.toString() + "h" : "Now");`;
+      } else {
+        cdDisplayCode = `var cdValue = daysLeft > 0 ? daysLeft.toString() + "d" : "Today";`;
+      }
       dataCode = `
-        // COUNTDOWN: Days until ${label} (${targetDate})
+        // COUNTDOWN: Time until ${label} (${targetDate}) — format: ${cdFmt}
         var now = Time.now();
-        // Target: ${targetDate}
         var targetMoment = Gregorian.moment({:year => ${targetDate.split("-")[0]}, :month => ${parseInt(targetDate.split("-")[1])}, :day => ${parseInt(targetDate.split("-")[2])}, :hour => 0, :minute => 0, :second => 0});
         var diff = targetMoment.subtract(now);
         var daysLeft = (diff.value() / 86400).toNumber();
-        var cdValue = daysLeft > 0 ? daysLeft.toString() + "d" : "Today";
+        ${cdDisplayCode}
         var timeValue = ${prefix} + cdValue + ${suffix};`;
       break;
     }
@@ -469,14 +497,41 @@ function generateFieldCode(field: Field): string {
     }
     // ── Device ───────────────────────────────────────────────────────
     case "BATTERY": {
-      dataCode = `
-        // BATTERY: Fetch system battery level
+      const displayAs = field.displayAs;
+      if (displayAs === "icon") {
+        dataCode = `
+        // BATTERY (icon): Show battery level as text indicator
+        var stats = Sys.getSystemStats();
+        var batValue = "--";
+        if (stats != null && stats.battery != null) {
+            var pct = stats.battery.toNumber();
+            if (pct > 75) { batValue = "BATT: FULL"; }
+            else if (pct > 50) { batValue = "BATT: HIGH"; }
+            else if (pct > 25) { batValue = "BATT: MED"; }
+            else { batValue = "BATT: LOW"; }
+        }
+        var timeValue = ${prefix} + batValue + ${suffix};`;
+      } else if (displayAs === "both") {
+        dataCode = `
+        // BATTERY (both): Show battery percentage + indicator
+        var stats = Sys.getSystemStats();
+        var batValue = "--";
+        if (stats != null && stats.battery != null) {
+            var pct = stats.battery.toNumber();
+            var icon = pct > 75 ? "▪▪▪▪" : pct > 50 ? "▪▪▪·" : pct > 25 ? "▪▪··" : "▪···";
+            batValue = pct.format("%d") + "% " + icon;
+        }
+        var timeValue = ${prefix} + batValue + ${suffix};`;
+      } else {
+        dataCode = `
+        // BATTERY (percent): Fetch system battery level
         var stats = Sys.getSystemStats();
         var batValue = "--";
         if (stats != null && stats.battery != null) {
             batValue = stats.battery.format("%d") + "%";
         }
         var timeValue = ${prefix} + batValue + ${suffix};`;
+      }
       break;
     }
     case "NOTIFICATIONS": {
@@ -525,8 +580,9 @@ function generateFieldCode(field: Field): string {
       break;
     }
     default: {
+      const fieldAny = field as unknown as { type: string };
       dataCode = `
-        // ${field.type}: Data field
+        // ${fieldAny.type}: Data field
         var timeValue = ${prefix} + "--" + ${suffix};`;
     }
   }
