@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: generate
+    description: Monkey C code generation
 paths:
   /healthz:
     get:
@@ -24,6 +26,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /generate:
+    post:
+      operationId: generateWatchFace
+      tags: [generate]
+      summary: Generate Monkey C watch face code
+      description: Accepts a LayoutConfig JSON and returns a .zip with Monkey C source files
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LayoutConfigInput"
+      responses:
+        "200":
+          description: ZIP file containing Monkey C source
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateError"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +61,17 @@ components:
           type: string
       required:
         - status
-
+    LayoutConfigInput:
+      type: object
+      description: Full watch face layout configuration
+      additionalProperties: true
+    GenerateError:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+      required:
+        - error
