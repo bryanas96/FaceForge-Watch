@@ -26,6 +26,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /health:
+    get:
+      operationId: healthCheckAlt
+      tags: [health]
+      summary: Health check (alias)
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
   /generate:
     post:
       operationId: generateWatchFace
@@ -63,8 +76,58 @@ components:
         - status
     LayoutConfigInput:
       type: object
-      description: Full watch face layout configuration
-      additionalProperties: true
+      description: Full watch face layout configuration (validated server-side by Zod)
+      required:
+        - version
+        - meta
+        - device
+        - display
+        - fields
+      properties:
+        version:
+          type: string
+          enum: ["1.0"]
+        meta:
+          type: object
+          required: [name, createdAt]
+          properties:
+            name:
+              type: string
+            author:
+              type: string
+            createdAt:
+              type: string
+            presetBase:
+              type: string
+        device:
+          type: object
+          required: [id, shape, width, height]
+          properties:
+            id:
+              type: string
+              enum: [forerunner165, forerunner265, forerunner965, fenix7, fenix7s, epix2, venu3, vivoactive5]
+            shape:
+              type: string
+              enum: [round, square]
+            width:
+              type: integer
+            height:
+              type: integer
+        display:
+          type: object
+          required: [theme, alwaysOnMode, background]
+          properties:
+            theme:
+              type: string
+              enum: [dark, light, amoled]
+            alwaysOnMode:
+              type: boolean
+            background:
+              type: object
+        fields:
+          type: array
+          items:
+            type: object
     GenerateError:
       type: object
       properties:

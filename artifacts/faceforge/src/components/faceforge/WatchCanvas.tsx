@@ -105,10 +105,12 @@ interface FieldNodeProps {
   isSelected: boolean;
   onSelect: (id: string) => void;
   onDragEnd: (id: string, x: number, y: number) => void;
+  onResizeEnd: (id: string, w: number, h: number) => void;
 }
 
-function FieldNode({ field, scale, isSelected, onSelect, onDragEnd }: FieldNodeProps) {
+function FieldNode({ field, scale, isSelected, onSelect, onDragEnd, onResizeEnd }: FieldNodeProps) {
   const dragStart = useRef<{ mx: number; my: number; fx: number; fy: number } | null>(null);
+  const resizeStart = useRef<{ mx: number; my: number; fw: number; fh: number } | null>(null);
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent) => {
@@ -137,7 +139,36 @@ function FieldNode({ field, scale, isSelected, onSelect, onDragEnd }: FieldNodeP
 
   const handlePointerUp = useCallback(() => {
     dragStart.current = null;
+    resizeStart.current = null;
   }, []);
+
+  const handleResizePointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      e.stopPropagation();
+      e.preventDefault();
+      onSelect(field.id);
+      resizeStart.current = {
+        mx: e.clientX,
+        my: e.clientY,
+        fw: field.width ?? 80,
+        fh: field.height ?? 24,
+      };
+      (e.target as Element).setPointerCapture(e.pointerId);
+    },
+    [field.id, field.width, field.height, onSelect]
+  );
+
+  const handleResizePointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      if (!resizeStart.current) return;
+      const dx = (e.clientX - resizeStart.current.mx) / scale;
+      const dy = (e.clientY - resizeStart.current.my) / scale;
+      const newW = Math.max(20, Math.round(resizeStart.current.fw + dx));
+      const newH = Math.max(12, Math.round(resizeStart.current.fh + dy));
+      onResizeEnd(field.id, newW, newH);
+    },
+    [field.id, scale, onResizeEnd]
+  );
 
   if (!field.visible) return null;
 
@@ -198,6 +229,8 @@ function FieldNode({ field, scale, isSelected, onSelect, onDragEnd }: FieldNodeP
             textAlign: field.style.align,
             display: "block",
             whiteSpace: "nowrap",
+            width: field.width ? field.width * scale : undefined,
+            minHeight: field.height ? field.height * scale : undefined,
             outline: isSelected ? "2px solid #1a8cff" : "none",
             outlineOffset: "3px",
             borderRadius: "3px",
@@ -206,6 +239,26 @@ function FieldNode({ field, scale, isSelected, onSelect, onDragEnd }: FieldNodeP
         >
           {label}
         </span>
+        {isSelected && (
+          <div
+            onPointerDown={handleResizePointerDown}
+            onPointerMove={handleResizePointerMove}
+            onPointerUp={handlePointerUp}
+            style={{
+              position: "absolute",
+              bottom: -4,
+              right: -4,
+              width: 10,
+              height: 10,
+              background: "#1a8cff",
+              borderRadius: 2,
+              cursor: "se-resize",
+              zIndex: 9999,
+              touchAction: "none",
+            }}
+            title="Drag to resize"
+          />
+        )}
       </div>
     </>
   );
@@ -216,6 +269,7 @@ interface WatchCanvasProps {
   selectedFieldId: string | null;
   onSelectField: (id: string | null) => void;
   onUpdateFieldPosition: (id: string, x: number, y: number) => void;
+  onUpdateFieldSize: (id: string, w: number, h: number) => void;
 }
 
 export function WatchCanvas({
@@ -223,6 +277,7 @@ export function WatchCanvas({
   selectedFieldId,
   onSelectField,
   onUpdateFieldPosition,
+  onUpdateFieldSize,
 }: WatchCanvasProps) {
   const scale = getScale(config.device);
   const displayW = config.device.width * scale;
@@ -317,6 +372,7 @@ export function WatchCanvas({
             isSelected={selectedFieldId === field.id}
             onSelect={onSelectField}
             onDragEnd={onUpdateFieldPosition}
+            onResizeEnd={onUpdateFieldSize}
           />
         ))}
       </div>

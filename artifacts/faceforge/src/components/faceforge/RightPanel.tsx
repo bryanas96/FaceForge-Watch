@@ -117,6 +117,32 @@ function FieldStyleEditor({
             ))}
           </div>
         </Row>
+        <Row label="Font">
+          <Select
+            value={s.fontFamily ?? "system"}
+            onValueChange={(v) => updStyle({ fontFamily: v === "system" ? undefined : v })}
+          >
+            <SelectTrigger className="h-6 text-xs w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[
+                { value: "system", label: "System (default)" },
+                { value: "ROBOTO_CONDENSED_GOTHIC_49", label: "Gothic 49" },
+                { value: "SYSTEM_TINY", label: "System Tiny" },
+                { value: "SYSTEM_SMALL", label: "System Small" },
+                { value: "SYSTEM_MEDIUM", label: "System Medium" },
+                { value: "SYSTEM_LARGE", label: "System Large" },
+                { value: "SYSTEM_NUMBER_HOT", label: "Number Hot" },
+                { value: "SYSTEM_NUMBER_THAI_HOT", label: "Number Thai Hot" },
+              ].map(({ value, label }) => (
+                <SelectItem key={value} value={value} className="text-xs">
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Row>
         <Row label="Align">
           <div className="flex gap-1">
             {(["left", "center", "right"] as const).map((a) => (
@@ -234,7 +260,138 @@ function FieldStyleEditor({
       </Section>
 
       <Separator />
+      <ProgressStyleEditor field={field} updField={updField} />
       <FieldSpecificEditor field={field} updField={updField} />
+    </>
+  );
+}
+
+const PROGRESS_CAPABLE_TYPES = new Set([
+  "HEART_RATE", "STEPS", "CALORIES", "BODY_BATTERY", "BATTERY",
+  "WEEKLY_DISTANCE", "WEEKLY_DURATION", "WEEKLY_GOAL",
+  "TRAINING_LOAD", "STRESS", "SPO2", "HRV",
+]);
+
+function ProgressStyleEditor({
+  field,
+  updField,
+}: {
+  field: Field;
+  updField: (u: Record<string, unknown>) => void;
+}) {
+  if (!PROGRESS_CAPABLE_TYPES.has(field.type)) return null;
+
+  const ps = (field as Record<string, unknown>).progressStyle as
+    | { shape: "bar"; width: number; height: number; radius?: number }
+    | { shape: "arc"; radius: number; thickness: number; startAngle: number; endAngle: number }
+    | { shape: "ring"; radius: number; thickness: number }
+    | undefined;
+
+  const currentShape = ps?.shape ?? "none";
+
+  const setShape = (shape: string) => {
+    if (shape === "none") {
+      updField({ progressStyle: undefined });
+    } else if (shape === "bar") {
+      updField({ progressStyle: { shape: "bar", width: 80, height: 8, radius: 4 } });
+    } else if (shape === "arc") {
+      updField({ progressStyle: { shape: "arc", radius: 40, thickness: 6, startAngle: -90, endAngle: 270 } });
+    } else if (shape === "ring") {
+      updField({ progressStyle: { shape: "ring", radius: 40, thickness: 6 } });
+    }
+  };
+
+  const updPs = (updates: Record<string, unknown>) =>
+    updField({ progressStyle: { ...ps, ...updates } });
+
+  return (
+    <>
+      <Section title="Progress Indicator">
+        <Row label="Shape">
+          <div className="flex gap-1 flex-wrap">
+            {["none", "bar", "arc", "ring"].map((sh) => (
+              <Button
+                key={sh}
+                size="sm"
+                variant={currentShape === sh ? "default" : "outline"}
+                className="h-6 px-2 text-xs"
+                onClick={() => setShape(sh)}
+              >
+                {sh}
+              </Button>
+            ))}
+          </div>
+        </Row>
+        {ps && ps.shape === "bar" && (
+          <>
+            <Row label="Width">
+              <Input
+                type="number"
+                value={ps.width}
+                onChange={(e) => updPs({ width: Number(e.target.value) })}
+                className="h-6 text-xs w-20 px-1.5"
+              />
+            </Row>
+            <Row label="Height">
+              <Input
+                type="number"
+                value={ps.height}
+                onChange={(e) => updPs({ height: Number(e.target.value) })}
+                className="h-6 text-xs w-20 px-1.5"
+              />
+            </Row>
+            <Row label="Radius">
+              <Input
+                type="number"
+                value={ps.radius ?? 4}
+                onChange={(e) => updPs({ radius: Number(e.target.value) })}
+                className="h-6 text-xs w-20 px-1.5"
+              />
+            </Row>
+          </>
+        )}
+        {ps && (ps.shape === "arc" || ps.shape === "ring") && (
+          <>
+            <Row label="Radius">
+              <Input
+                type="number"
+                value={ps.radius}
+                onChange={(e) => updPs({ radius: Number(e.target.value) })}
+                className="h-6 text-xs w-20 px-1.5"
+              />
+            </Row>
+            <Row label="Thickness">
+              <Input
+                type="number"
+                value={ps.thickness}
+                onChange={(e) => updPs({ thickness: Number(e.target.value) })}
+                className="h-6 text-xs w-20 px-1.5"
+              />
+            </Row>
+            {ps.shape === "arc" && (
+              <>
+                <Row label="Start °">
+                  <Input
+                    type="number"
+                    value={(ps as { startAngle: number }).startAngle}
+                    onChange={(e) => updPs({ startAngle: Number(e.target.value) })}
+                    className="h-6 text-xs w-20 px-1.5"
+                  />
+                </Row>
+                <Row label="End °">
+                  <Input
+                    type="number"
+                    value={(ps as { endAngle: number }).endAngle}
+                    onChange={(e) => updPs({ endAngle: Number(e.target.value) })}
+                    className="h-6 text-xs w-20 px-1.5"
+                  />
+                </Row>
+              </>
+            )}
+          </>
+        )}
+      </Section>
+      <Separator />
     </>
   );
 }

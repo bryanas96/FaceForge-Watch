@@ -93,6 +93,10 @@ export function CenterPanel({
     updateField(id, { x, y } as Partial<Field>);
   };
 
+  const handleUpdateFieldSize = (id: string, w: number, h: number) => {
+    updateField(id, { width: w, height: h } as Partial<Field>);
+  };
+
   const ThemeIcon = THEME_ICONS[config.display.theme];
 
   const bgColor =
@@ -204,6 +208,7 @@ export function CenterPanel({
           selectedFieldId={selectedFieldId}
           onSelectField={setSelectedFieldId}
           onUpdateFieldPosition={handleUpdateFieldPosition}
+          onUpdateFieldSize={handleUpdateFieldSize}
         />
       </div>
     </div>

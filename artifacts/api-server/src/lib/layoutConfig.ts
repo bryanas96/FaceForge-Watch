@@ -6,7 +6,7 @@ const FieldStyleSchema = z.object({
   fontFamily: z.string().optional(),
   color: z.string(),
   align: z.enum(["left", "center", "right"]),
-  opacity: z.number().min(0).max(1).optional(),
+  opacity: z.number().min(0).max(100).optional(),
   padding: z.number().optional(),
   backgroundShape: z.enum(["none", "circle", "pill", "roundedRect"]).optional(),
   backgroundColor: z.string().optional(),
