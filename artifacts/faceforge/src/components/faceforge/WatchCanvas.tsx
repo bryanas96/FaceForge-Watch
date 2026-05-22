@@ -8,6 +8,40 @@ import {
 
 const CANVAS_DISPLAY_SIZE = 340;
 
+export const FIELD_ICONS: Record<string, string> = {
+  TIME: "⏱",
+  DATE: "📅",
+  HEART_RATE: "♥",
+  STEPS: "◈",
+  CALORIES: "🔥",
+  BATTERY: "⚡",
+  BODY_BATTERY: "⚡",
+  WEEKLY_DISTANCE: "📍",
+  WEEKLY_DURATION: "⏱",
+  WEEKLY_GOAL: "🎯",
+  WEATHER: "☀",
+  SUNRISE: "🌅",
+  RECOVERY_TIME: "💤",
+  VO2MAX: "💪",
+  TRAINING_LOAD: "📊",
+  TRAINING_STATUS: "📈",
+  HRV: "💓",
+  SPO2: "💧",
+  STRESS: "🧠",
+  COUNTDOWN: "⏳",
+  FLOORS: "🏗",
+  INTENSITY_MINUTES: "🔥",
+  ALARM: "⏰",
+  TEMPERATURE: "🌡",
+  UV_INDEX: "☀",
+  HUMIDITY: "💧",
+  NOTIFICATIONS: "🔔",
+  BLUETOOTH: "📶",
+  DO_NOT_DISTURB: "🔕",
+  SLEEP_SCORE: "💤",
+  RESPIRATION_RATE: "💨",
+};
+
 function getScale(device: LayoutConfig["device"]) {
   return CANVAS_DISPLAY_SIZE / Math.max(device.width, device.height);
 }
@@ -237,6 +271,11 @@ function FieldNode({ field, scale, isSelected, onSelect, onDragEnd, onResizeEnd 
             padding: "0 2px",
           }}
         >
+          {field.showIcon && FIELD_ICONS[field.type] && (
+            <span style={{ marginRight: Math.max(2, field.style.fontSize * scale * 0.2) }}>
+              {FIELD_ICONS[field.type]}
+            </span>
+          )}
           {label}
         </span>
         {isSelected && (
@@ -340,7 +379,7 @@ export function WatchCanvas({
       </svg>
 
       <div
-        onClick={() => onSelectField(null)}
+        onPointerDown={() => onSelectField(null)}
         style={{
           position: "relative",
           width: displayW,

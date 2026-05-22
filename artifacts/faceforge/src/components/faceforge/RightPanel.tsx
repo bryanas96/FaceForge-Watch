@@ -18,6 +18,7 @@ import {
   FieldStyle,
   Background,
 } from "@/types/LayoutConfig";
+import { FIELD_ICONS } from "@/components/faceforge/WatchCanvas";
 
 interface RightPanelProps {
   config: LayoutConfig;
@@ -257,6 +258,23 @@ function FieldStyleEditor({
             placeholder="e.g. bpm"
           />
         </Row>
+        {FIELD_ICONS[field.type] && (
+          <Row label="Show icon">
+            <span className="text-xs text-muted-foreground mr-1">
+              {FIELD_ICONS[field.type]}
+            </span>
+            <Button
+              size="sm"
+              variant={(field as unknown as Record<string, unknown>).showIcon ? "default" : "outline"}
+              className="h-6 px-2 text-xs"
+              onClick={() =>
+                updField({ showIcon: !(field as unknown as Record<string, unknown>).showIcon })
+              }
+            >
+              {(field as unknown as Record<string, unknown>).showIcon ? "On" : "Off"}
+            </Button>
+          </Row>
+        )}
       </Section>
 
       <Separator />

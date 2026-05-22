@@ -53,6 +53,7 @@ export const DEVICES: Record<
   { label: string; shape: "round" | "square"; width: number; height: number }
 > = {
   forerunner165: { label: "Forerunner 165", shape: "round", width: 227, height: 227 },
+  forerunner255m: { label: "Forerunner 255 Music", shape: "round", width: 218, height: 218 },
   forerunner265: { label: "Forerunner 265", shape: "round", width: 260, height: 260 },
   forerunner965: { label: "Forerunner 965", shape: "round", width: 260, height: 260 },
   fenix7: { label: "Fenix 7", shape: "round", width: 260, height: 260 },

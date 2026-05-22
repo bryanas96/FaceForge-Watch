@@ -8,6 +8,7 @@ const router: IRouter = Router();
 // Map deviceId to Garmin Connect IQ product ID
 const DEVICE_MAP: Record<string, string> = {
   forerunner165: "fr165",
+  forerunner255m: "fr255m",
   forerunner265: "fr265",
   forerunner965: "fr965",
   fenix7: "fen7",
@@ -15,6 +16,41 @@ const DEVICE_MAP: Record<string, string> = {
   epix2: "epixGen2",
   venu3: "venu3",
   vivoactive5: "vivoactive5",
+};
+
+// Map field type to icon Unicode character for optional icon display
+const FIELD_ICON_CHARS: Record<string, string> = {
+  TIME: "\u23F1",
+  DATE: "\uD83D\uDCC5",
+  HEART_RATE: "\u2665",
+  STEPS: "\u25C8",
+  CALORIES: "\uD83D\uDD25",
+  BATTERY: "\u26A1",
+  BODY_BATTERY: "\u26A1",
+  WEEKLY_DISTANCE: "\uD83D\uDCCD",
+  WEEKLY_DURATION: "\u23F1",
+  WEEKLY_GOAL: "\uD83C\uDFAF",
+  WEATHER: "\u2600",
+  SUNRISE: "\uD83C\uDF05",
+  RECOVERY_TIME: "\uD83D\uDCA4",
+  VO2MAX: "\uD83D\uDCAA",
+  TRAINING_LOAD: "\uD83D\uDCCA",
+  TRAINING_STATUS: "\uD83D\uDCC8",
+  HRV: "\uD83D\uDC93",
+  SPO2: "\uD83D\uDCA7",
+  STRESS: "\uD83E\uDDE0",
+  COUNTDOWN: "\u23F3",
+  FLOORS: "\uD83C\uDFD7",
+  INTENSITY_MINUTES: "\uD83D\uDD25",
+  ALARM: "\u23F0",
+  TEMPERATURE: "\uD83C\uDF21",
+  UV_INDEX: "\u2600",
+  HUMIDITY: "\uD83D\uDCA7",
+  NOTIFICATIONS: "\uD83D\uDD14",
+  BLUETOOTH: "\uD83D\uDCF6",
+  DO_NOT_DISTURB: "\uD83D\uDD15",
+  SLEEP_SCORE: "\uD83D\uDCA4",
+  RESPIRATION_RATE: "\uD83D\uDCA8",
 };
 
 // Map fontSize to Garmin built-in font constant
@@ -591,9 +627,14 @@ function generateFieldCode(field: Field): string {
     }
   }
 
+  const iconChar = (field as unknown as Record<string, unknown>).showIcon
+    ? FIELD_ICON_CHARS[field.type]
+    : undefined;
+  const iconPrefix = iconChar ? `        var timeValue = ${JSON.stringify(iconChar + " ")} + timeValue;\n` : "";
+
   return `        // ─── Field: ${field.type} (id: ${field.id}) ─────────────────
         {${dataCode}
-${bgShape}
+${iconPrefix}${bgShape}
             dc.setColor(${color}, Gfx.COLOR_TRANSPARENT);
             dc.drawText(${field.x}, ${field.y}, ${font}, timeValue, ${justify});
         }`;

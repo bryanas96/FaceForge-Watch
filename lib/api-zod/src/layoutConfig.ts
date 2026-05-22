@@ -45,6 +45,7 @@ const BaseFieldSchema = z.object({
   height: z.number().optional(),
   zIndex: z.number(),
   visible: z.boolean(),
+  showIcon: z.boolean().optional(),
   style: FieldStyleSchema,
 });
 
@@ -275,6 +276,7 @@ export const LayoutConfigSchema = z.object({
   device: z.object({
     id: z.enum([
       "forerunner165",
+      "forerunner255m",
       "forerunner265",
       "forerunner965",
       "fenix7",
@@ -301,5 +303,5 @@ export type Field = z.infer<typeof FieldSchema>;
 export type ProgressStyle = z.infer<typeof ProgressStyleSchema>;
 export type FieldStyle = z.infer<typeof FieldStyleSchema>;
 export type Background = z.infer<typeof BackgroundSchema>;
-export type DeviceId = "forerunner165" | "forerunner265" | "forerunner965" | "fenix7" | "fenix7s" | "epix2" | "venu3" | "vivoactive5";
+export type DeviceId = "forerunner165" | "forerunner255m" | "forerunner265" | "forerunner965" | "fenix7" | "fenix7s" | "epix2" | "venu3" | "vivoactive5";
 export type Sport = "run" | "bike" | "swim" | "hike" | "ski" | "all";

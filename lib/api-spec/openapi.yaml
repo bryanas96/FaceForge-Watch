@@ -105,7 +105,7 @@ components:
           properties:
             id:
               type: string
-              enum: [forerunner165, forerunner265, forerunner965, fenix7, fenix7s, epix2, venu3, vivoactive5]
+              enum: [forerunner165, forerunner255m, forerunner265, forerunner965, fenix7, fenix7s, epix2, venu3, vivoactive5]
             shape:
               type: string
               enum: [round, square]
