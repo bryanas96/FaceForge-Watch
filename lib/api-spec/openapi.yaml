@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: generate
     description: Monkey C code generation
+  - name: compile
+    description: Monkey C compilation to .prg binary
 paths:
   /healthz:
     get:
@@ -65,6 +67,44 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/GenerateError"
+  /compile:
+    post:
+      operationId: compileWatchFace
+      tags: [compile]
+      summary: Compile Monkey C watch face to .prg binary
+      description: Accepts a LayoutConfig JSON, compiles via the Garmin Connect IQ SDK server-side, and returns a ready-to-sideload .prg binary. Returns 503 if the SDK is not installed on the server.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LayoutConfigInput"
+      responses:
+        "200":
+          description: Compiled .prg binary (sideload via Garmin Express)
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateError"
+        "500":
+          description: Compilation error (monkeyc stderr included)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompileError"
+        "503":
+          description: SDK not installed on server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompileError"
 components:
   schemas:
     HealthStatus:
@@ -72,8 +112,23 @@ components:
       properties:
         status:
           type: string
+        sdk:
+          type: string
+          enum: [available, unavailable]
       required:
         - status
+    CompileError:
+      type: object
+      properties:
+        error:
+          type: string
+        stderr:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+      required:
+        - error
     LayoutConfigInput:
       type: object
       description: Full watch face layout configuration (validated server-side by Zod)

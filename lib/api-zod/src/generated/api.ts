@@ -13,7 +13,18 @@ import * as zod from 'zod';
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
-  "status": zod.string()
+  "status": zod.string(),
+  "sdk": zod.enum(['available', 'unavailable']).optional()
+})
+
+
+/**
+ * Returns server health status
+ * @summary Health check (alias)
+ */
+export const HealthCheckAltResponse = zod.object({
+  "status": zod.string(),
+  "sdk": zod.enum(['available', 'unavailable']).optional()
 })
 
 
@@ -21,6 +32,61 @@ export const HealthCheckResponse = zod.object({
  * Accepts a LayoutConfig JSON and returns a .zip with Monkey C source files
  * @summary Generate Monkey C watch face code
  */
-export const GenerateWatchFaceBody = zod.record(zod.string(), zod.unknown()).describe('Full watch face layout configuration')
+export const GenerateWatchFaceBody = zod.object({
+  "version": zod.enum(['1.0']),
+  "meta": zod.object({
+  "name": zod.string(),
+  "author": zod.string().optional(),
+  "createdAt": zod.string(),
+  "presetBase": zod.string().optional()
+}),
+  "device": zod.object({
+  "id": zod.enum(['forerunner165', 'forerunner255m', 'forerunner265', 'forerunner965', 'fenix7', 'fenix7s', 'epix2', 'venu3', 'vivoactive5']),
+  "shape": zod.enum(['round', 'square']),
+  "width": zod.number(),
+  "height": zod.number()
+}),
+  "display": zod.object({
+  "theme": zod.enum(['dark', 'light', 'amoled']),
+  "alwaysOnMode": zod.boolean(),
+  "background": zod.object({
+
+}).passthrough()
+}),
+  "fields": zod.array(zod.object({
+
+}).passthrough())
+}).describe('Full watch face layout configuration (validated server-side by Zod)')
+
+
+/**
+ * Accepts a LayoutConfig JSON, compiles via the Garmin Connect IQ SDK server-side, and returns a ready-to-sideload .prg binary. Returns 503 if the SDK is not installed on the server.
+ * @summary Compile Monkey C watch face to .prg binary
+ */
+export const CompileWatchFaceBody = zod.object({
+  "version": zod.enum(['1.0']),
+  "meta": zod.object({
+  "name": zod.string(),
+  "author": zod.string().optional(),
+  "createdAt": zod.string(),
+  "presetBase": zod.string().optional()
+}),
+  "device": zod.object({
+  "id": zod.enum(['forerunner165', 'forerunner255m', 'forerunner265', 'forerunner965', 'fenix7', 'fenix7s', 'epix2', 'venu3', 'vivoactive5']),
+  "shape": zod.enum(['round', 'square']),
+  "width": zod.number(),
+  "height": zod.number()
+}),
+  "display": zod.object({
+  "theme": zod.enum(['dark', 'light', 'amoled']),
+  "alwaysOnMode": zod.boolean(),
+  "background": zod.object({
+
+}).passthrough()
+}),
+  "fields": zod.array(zod.object({
+
+}).passthrough())
+}).describe('Full watch face layout configuration (validated server-side by Zod)')
 
 

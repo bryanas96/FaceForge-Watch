@@ -1,16 +1,21 @@
 import { Router, type IRouter } from "express";
-import { HealthCheckResponse } from "@workspace/api-zod";
+import { isSdkAvailable } from "../lib/sdk.js";
 
 const router: IRouter = Router();
 
+function healthPayload() {
+  return {
+    status: "ok",
+    sdk: isSdkAvailable() ? "available" : "unavailable",
+  };
+}
+
 router.get("/healthz", (_req, res) => {
-  const data = HealthCheckResponse.parse({ status: "ok" });
-  res.json(data);
+  res.json(healthPayload());
 });
 
 router.get("/health", (_req, res) => {
-  const data = HealthCheckResponse.parse({ status: "ok" });
-  res.json(data);
+  res.json(healthPayload());
 });
 
 export default router;

@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CompileError,
   GenerateError,
   HealthStatus,
   LayoutConfigInput
@@ -115,6 +116,84 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
 
 
+export const getHealthCheckAltUrl = () => {
+
+
+
+
+  return `/api/health`
+}
+
+/**
+ * Returns server health status
+ * @summary Health check (alias)
+ */
+export const healthCheckAlt = async ( options?: RequestInit): Promise<HealthStatus> => {
+
+  return customFetch<HealthStatus>(getHealthCheckAltUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getHealthCheckAltQueryKey = () => {
+    return [
+    `/api/health`
+    ] as const;
+    }
+
+
+export const getHealthCheckAltQueryOptions = <TData = Awaited<ReturnType<typeof healthCheckAlt>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheckAlt>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getHealthCheckAltQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheckAlt>>> = ({ signal }) => healthCheckAlt({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheckAlt>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type HealthCheckAltQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheckAlt>>>
+export type HealthCheckAltQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Health check (alias)
+ */
+
+export function useHealthCheckAlt<TData = Awaited<ReturnType<typeof healthCheckAlt>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheckAlt>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getHealthCheckAltQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
 export const getGenerateWatchFaceUrl = () => {
 
 
@@ -185,5 +264,77 @@ export const useGenerateWatchFace = <TError = ErrorType<GenerateError>,
         TContext
       > => {
       return useMutation(getGenerateWatchFaceMutationOptions(options));
+    }
+
+export const getCompileWatchFaceUrl = () => {
+
+
+
+
+  return `/api/compile`
+}
+
+/**
+ * Accepts a LayoutConfig JSON, compiles via the Garmin Connect IQ SDK server-side, and returns a ready-to-sideload .prg binary. Returns 503 if the SDK is not installed on the server.
+ * @summary Compile Monkey C watch face to .prg binary
+ */
+export const compileWatchFace = async (layoutConfigInput: LayoutConfigInput, options?: RequestInit): Promise<Blob> => {
+
+  return customFetch<Blob>(getCompileWatchFaceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      layoutConfigInput,)
+  }
+);}
+
+
+
+
+export const getCompileWatchFaceMutationOptions = <TError = ErrorType<GenerateError | CompileError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof compileWatchFace>>, TError,{data: BodyType<LayoutConfigInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof compileWatchFace>>, TError,{data: BodyType<LayoutConfigInput>}, TContext> => {
+
+const mutationKey = ['compileWatchFace'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof compileWatchFace>>, {data: BodyType<LayoutConfigInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  compileWatchFace(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompileWatchFaceMutationResult = NonNullable<Awaited<ReturnType<typeof compileWatchFace>>>
+    export type CompileWatchFaceMutationBody = BodyType<LayoutConfigInput>
+    export type CompileWatchFaceMutationError = ErrorType<GenerateError | CompileError>
+
+    /**
+ * @summary Compile Monkey C watch face to .prg binary
+ */
+export const useCompileWatchFace = <TError = ErrorType<GenerateError | CompileError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof compileWatchFace>>, TError,{data: BodyType<LayoutConfigInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof compileWatchFace>>,
+        TError,
+        {data: BodyType<LayoutConfigInput>},
+        TContext
+      > => {
+      return useMutation(getCompileWatchFaceMutationOptions(options));
     }
 

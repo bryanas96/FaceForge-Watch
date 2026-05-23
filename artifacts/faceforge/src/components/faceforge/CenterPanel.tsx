@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Download, Loader2, Moon, Sun, Zap, Eye, EyeOff } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Download, Loader2, Moon, Sun, Zap, Eye, EyeOff, Cpu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -8,6 +8,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { WatchCanvas } from "./WatchCanvas";
 import {
   LayoutConfig,
@@ -43,7 +49,19 @@ export function CenterPanel({
   updateField,
 }: CenterPanelProps) {
   const [exporting, setExporting] = useState(false);
+  const [compiling, setCompiling] = useState(false);
+  const [sdkStatus, setSdkStatus] = useState<"available" | "unavailable" | "unknown">("unknown");
   const { toast } = useToast();
+
+  // Check SDK availability once on mount
+  useEffect(() => {
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((data: { sdk?: string }) => {
+        setSdkStatus(data.sdk === "available" ? "available" : "unavailable");
+      })
+      .catch(() => setSdkStatus("unavailable"));
+  }, []);
 
   const handleDeviceChange = (deviceId: string) => {
     const d = DEVICES[deviceId as DeviceId];
@@ -89,6 +107,48 @@ export function CenterPanel({
     }
   };
 
+  const handleCompile = async () => {
+    setCompiling(true);
+    try {
+      const deviceLabel = DEVICES[config.device.id]?.label ?? config.device.id;
+      const res = await fetch("/api/compile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(config),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({})) as {
+          error?: string;
+          stderr?: string;
+        };
+        const detail = err.stderr
+          ? `\n${err.stderr.slice(0, 300)}${err.stderr.length > 300 ? "…" : ""}`
+          : "";
+        throw new Error((err.error ?? "Compilation failed") + detail);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = config.meta.name.replace(/[^a-z0-9_\-]/gi, "_").toLowerCase();
+      a.href = url;
+      a.download = `${safeName}_watchface.prg`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast({
+        title: "Compilation complete",
+        description: `${safeName}_watchface.prg ready — sideload via Garmin Express`,
+      });
+    } catch (e) {
+      toast({
+        title: "Compilation failed",
+        description: e instanceof Error ? e.message : "Unknown error",
+        variant: "destructive",
+      });
+    } finally {
+      setCompiling(false);
+    }
+  };
+
   const handleUpdateFieldPosition = (id: string, x: number, y: number) => {
     updateField(id, { x, y } as Partial<Field>);
   };
@@ -105,6 +165,8 @@ export function CenterPanel({
       : config.display.background.type === "gradient"
       ? config.display.background.colorStart
       : "#000000";
+
+  const sdkUnavailable = sdkStatus === "unavailable";
 
   return (
     <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -184,7 +246,40 @@ export function CenterPanel({
           />
         </div>
 
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span>
+                  <Button
+                    data-testid="compile-button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-xs gap-1.5 border-border/50"
+                    onClick={handleCompile}
+                    disabled={compiling || sdkUnavailable}
+                  >
+                    {compiling ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : (
+                      <Cpu className="w-3 h-3" />
+                    )}
+                    {compiling
+                      ? `Compiling for ${DEVICES[config.device.id]?.label ?? config.device.id}…`
+                      : "Compile .prg"}
+                  </Button>
+                </span>
+              </TooltipTrigger>
+              {sdkUnavailable && (
+                <TooltipContent side="bottom" className="max-w-xs text-xs">
+                  Garmin SDK not installed on this server.
+                  Run <code className="font-mono">scripts/setup-connectiq-sdk.sh</code> and
+                  set <code className="font-mono">CONNECTIQ_SDK_PATH</code> to enable compilation.
+                </TooltipContent>
+              )}
+            </Tooltip>
+          </TooltipProvider>
+
           <Button
             data-testid="export-button"
             size="sm"

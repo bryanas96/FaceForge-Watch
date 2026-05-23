@@ -5,14 +5,100 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type HealthStatusSdk = typeof HealthStatusSdk[keyof typeof HealthStatusSdk];
+
+
+export const HealthStatusSdk = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
 export interface HealthStatus {
   status: string;
+  sdk?: HealthStatusSdk;
 }
 
+export type CompileErrorDetails = { [key: string]: unknown };
+
+export interface CompileError {
+  error: string;
+  stderr?: string;
+  details?: CompileErrorDetails;
+}
+
+export type LayoutConfigInputVersion = typeof LayoutConfigInputVersion[keyof typeof LayoutConfigInputVersion];
+
+
+export const LayoutConfigInputVersion = {
+  '10': '1.0',
+} as const;
+
+export type LayoutConfigInputMeta = {
+  name: string;
+  author?: string;
+  createdAt: string;
+  presetBase?: string;
+};
+
+export type LayoutConfigInputDeviceId = typeof LayoutConfigInputDeviceId[keyof typeof LayoutConfigInputDeviceId];
+
+
+export const LayoutConfigInputDeviceId = {
+  forerunner165: 'forerunner165',
+  forerunner255m: 'forerunner255m',
+  forerunner265: 'forerunner265',
+  forerunner965: 'forerunner965',
+  fenix7: 'fenix7',
+  fenix7s: 'fenix7s',
+  epix2: 'epix2',
+  venu3: 'venu3',
+  vivoactive5: 'vivoactive5',
+} as const;
+
+export type LayoutConfigInputDeviceShape = typeof LayoutConfigInputDeviceShape[keyof typeof LayoutConfigInputDeviceShape];
+
+
+export const LayoutConfigInputDeviceShape = {
+  round: 'round',
+  square: 'square',
+} as const;
+
+export type LayoutConfigInputDevice = {
+  id: LayoutConfigInputDeviceId;
+  shape: LayoutConfigInputDeviceShape;
+  width: number;
+  height: number;
+};
+
+export type LayoutConfigInputDisplayTheme = typeof LayoutConfigInputDisplayTheme[keyof typeof LayoutConfigInputDisplayTheme];
+
+
+export const LayoutConfigInputDisplayTheme = {
+  dark: 'dark',
+  light: 'light',
+  amoled: 'amoled',
+} as const;
+
+export type LayoutConfigInputDisplayBackground = { [key: string]: unknown };
+
+export type LayoutConfigInputDisplay = {
+  theme: LayoutConfigInputDisplayTheme;
+  alwaysOnMode: boolean;
+  background: LayoutConfigInputDisplayBackground;
+};
+
+export type LayoutConfigInputFieldsItem = { [key: string]: unknown };
+
 /**
- * Full watch face layout configuration
+ * Full watch face layout configuration (validated server-side by Zod)
  */
-export interface LayoutConfigInput { [key: string]: unknown }
+export interface LayoutConfigInput {
+  version: LayoutConfigInputVersion;
+  meta: LayoutConfigInputMeta;
+  device: LayoutConfigInputDevice;
+  display: LayoutConfigInputDisplay;
+  fields: LayoutConfigInputFieldsItem[];
+}
 
 export type GenerateErrorDetails = { [key: string]: unknown };
 

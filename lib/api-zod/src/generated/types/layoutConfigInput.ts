@@ -5,8 +5,19 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { LayoutConfigInputDevice } from './layoutConfigInputDevice';
+import type { LayoutConfigInputDisplay } from './layoutConfigInputDisplay';
+import type { LayoutConfigInputFieldsItem } from './layoutConfigInputFieldsItem';
+import type { LayoutConfigInputMeta } from './layoutConfigInputMeta';
+import type { LayoutConfigInputVersion } from './layoutConfigInputVersion';
 
 /**
- * Full watch face layout configuration
+ * Full watch face layout configuration (validated server-side by Zod)
  */
-export interface LayoutConfigInput { [key: string]: unknown }
+export interface LayoutConfigInput {
+  version: LayoutConfigInputVersion;
+  meta: LayoutConfigInputMeta;
+  device: LayoutConfigInputDevice;
+  display: LayoutConfigInputDisplay;
+  fields: LayoutConfigInputFieldsItem[];
+}
