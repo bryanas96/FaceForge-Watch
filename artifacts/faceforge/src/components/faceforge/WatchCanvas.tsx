@@ -4,43 +4,74 @@ import {
   Field,
   FIELD_PLACEHOLDER,
   ProgressStyle,
+  Sport,
 } from "@/types/LayoutConfig";
+import { FIELD_ICONS } from "@/lib/field-icons";
 
 const CANVAS_DISPLAY_SIZE = 340;
 
-export const FIELD_ICONS: Record<string, string> = {
-  TIME: "⏱",
-  DATE: "📅",
-  HEART_RATE: "♥",
-  STEPS: "◈",
-  CALORIES: "🔥",
-  BATTERY: "⚡",
-  BODY_BATTERY: "⚡",
-  WEEKLY_DISTANCE: "📍",
-  WEEKLY_DURATION: "⏱",
-  WEEKLY_GOAL: "🎯",
-  WEATHER: "☀",
-  SUNRISE: "🌅",
-  RECOVERY_TIME: "💤",
-  VO2MAX: "💪",
-  TRAINING_LOAD: "📊",
-  TRAINING_STATUS: "📈",
-  HRV: "💓",
-  SPO2: "💧",
-  STRESS: "🧠",
-  COUNTDOWN: "⏳",
-  FLOORS: "🏗",
-  INTENSITY_MINUTES: "🔥",
-  ALARM: "⏰",
-  TEMPERATURE: "🌡",
-  UV_INDEX: "☀",
-  HUMIDITY: "💧",
-  NOTIFICATIONS: "🔔",
-  BLUETOOTH: "📶",
-  DO_NOT_DISTURB: "🔕",
-  SLEEP_SCORE: "💤",
-  RESPIRATION_RATE: "💨",
-};
+type FeaturedSport = Extract<Sport, "run" | "bike" | "swim">;
+
+function isFeaturedSport(sport: unknown): sport is FeaturedSport {
+  return sport === "run" || sport === "bike" || sport === "swim";
+}
+
+function SportIcon({
+  sport,
+  size,
+}: {
+  sport: FeaturedSport;
+  size: number;
+}) {
+  const commonProps = {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+
+  if (sport === "swim") {
+    return (
+      <svg {...commonProps}>
+        <circle cx="6.5" cy="5.5" r="2" fill="currentColor" stroke="none" />
+        <path d="M3.5 10.5h4l2.5-2.5 3.5 3.5" />
+        <path d="M13.5 11.5 17 9l3.5 1.5" />
+        <path d="M3 16.5c1.6 1.1 3.2 1.1 4.8 0 1.6-1.1 3.2-1.1 4.8 0 1.6 1.1 3.2 1.1 4.8 0 1.6-1.1 3.2-1.1 4.8 0" />
+        <path d="M3 20c1.6 1.1 3.2 1.1 4.8 0 1.6-1.1 3.2-1.1 4.8 0 1.6 1.1 3.2 1.1 4.8 0 1.6-1.1 3.2-1.1 4.8 0" />
+      </svg>
+    );
+  }
+
+  if (sport === "bike") {
+    return (
+      <svg {...commonProps}>
+        <circle cx="6" cy="17" r="3.5" />
+        <circle cx="18" cy="17" r="3.5" />
+        <path d="m6 17 4-8 4 8 4-8" />
+        <path d="M10 9h4" />
+        <path d="M14 9h3l1 2" />
+        <path d="M10 9 8 6H5" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...commonProps}>
+      <circle cx="14.5" cy="4.5" r="2" fill="currentColor" stroke="none" />
+      <path d="m13.5 7-2.5 5 4 2.5 3.5-2.5" />
+      <path d="m11 12-4.5 4" />
+      <path d="m15 14.5-2 4.5" />
+      <path d="m13 19-4.5 2" />
+      <path d="m13 19 4.5 1" />
+      <path d="m15.5 8.5 3-2" />
+    </svg>
+  );
+}
 
 function getScale(device: LayoutConfig["device"]) {
   return CANVAS_DISPLAY_SIZE / Math.max(device.width, device.height);
@@ -218,6 +249,14 @@ function FieldNode({ field, scale, isSelected, onSelect, onDragEnd, onResizeEnd 
   const psNode = hasProgress
     ? renderProgressShape((field as { progressStyle: ProgressStyle }).progressStyle, field, scale)
     : null;
+  const fieldSport = "sport" in field ? field.sport : undefined;
+  const sportIcon =
+    field.showIcon && isFeaturedSport(fieldSport) ? (
+      <SportIcon
+        sport={fieldSport}
+        size={Math.max(14, field.style.fontSize * scale * 0.9)}
+      />
+    ) : null;
 
   return (
     <>
@@ -271,12 +310,36 @@ function FieldNode({ field, scale, isSelected, onSelect, onDragEnd, onResizeEnd 
             padding: "0 2px",
           }}
         >
-          {field.showIcon && FIELD_ICONS[field.type] && (
-            <span style={{ marginRight: Math.max(2, field.style.fontSize * scale * 0.2) }}>
-              {FIELD_ICONS[field.type]}
+          {sportIcon ? (
+            <span
+              style={{
+                display: "inline-flex",
+                flexDirection: "column",
+                alignItems: "center",
+                verticalAlign: "middle",
+                gap: Math.max(1, field.style.fontSize * scale * 0.05),
+              }}
+            >
+              {sportIcon}
+              <span>{label}</span>
             </span>
+          ) : (
+            <>
+              {field.showIcon && FIELD_ICONS[field.type] && (
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    verticalAlign: "middle",
+                    marginRight: Math.max(2, field.style.fontSize * scale * 0.2),
+                  }}
+                >
+                  {FIELD_ICONS[field.type]}
+                </span>
+              )}
+              {label}
+            </>
           )}
-          {label}
         </span>
         {isSelected && (
           <div

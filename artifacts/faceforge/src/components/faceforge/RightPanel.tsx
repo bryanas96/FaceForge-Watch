@@ -18,7 +18,7 @@ import {
   FieldStyle,
   Background,
 } from "@/types/LayoutConfig";
-import { FIELD_ICONS } from "@/components/faceforge/WatchCanvas";
+import { FIELD_ICONS } from "@/lib/field-icons";
 
 interface RightPanelProps {
   config: LayoutConfig;
