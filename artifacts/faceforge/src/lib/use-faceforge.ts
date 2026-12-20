@@ -1,21 +1,88 @@
 import { useState, useEffect, useCallback } from "react";
-import { LayoutConfig, Field } from "@/types/LayoutConfig";
+import { LayoutConfig, Field, DEVICES, retargetLayout } from "@/types/LayoutConfig";
 import { PRESETS } from "./presets";
+import { restoreLayout } from "./restore-layout";
+import { toast } from "@/hooks/use-toast";
 
 const AUTOSAVE_KEY = "faceforge_autosave";
+const AUTOSAVE_BACKUP_KEY = "faceforge_autosave_backup";
+
+function newAppId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  // Fallback for non-secure contexts: RFC 4122 v4 from Math.random
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
+// Every project needs its own Connect IQ application id; otherwise two
+// exported faces overwrite each other on the watch.
+function withAppId(config: LayoutConfig): LayoutConfig {
+  if (config.meta?.appId) return config;
+  return { ...config, meta: { ...config.meta, appId: newAppId() } };
+}
+
+// Layouts saved before the device table was corrected (e.g. Forerunner 255
+// Music at 218 px instead of 260) are rescaled to the real screen size.
+function withRealResolution(config: LayoutConfig): LayoutConfig {
+  const d = DEVICES[config.device?.id];
+  if (!d || (config.device.width === d.width && config.device.shape === d.shape)) return config;
+  return retargetLayout(config, config.device.id);
+}
+
+// Load the autosave through the shared schema (see restore-layout.ts). When it
+// can't be used, the original text is kept under AUTOSAVE_BACKUP_KEY before
+// the autosave is overwritten, and the user is told.
+function loadInitialLayout(): LayoutConfig {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(AUTOSAVE_KEY);
+    if (saved) {
+      const result = restoreLayout(JSON.parse(saved));
+      if (result) {
+        if (result.repaired) {
+          localStorage.setItem(AUTOSAVE_BACKUP_KEY, saved);
+          queueMicrotask(() =>
+            toast({
+              title: "Saved design repaired",
+              description:
+                result.droppedFields > 0
+                  ? `${result.droppedFields} field(s) could not be restored and were removed.`
+                  : "Some invalid values were reset to defaults.",
+            }),
+          );
+        }
+        return withRealResolution(withAppId(result.config));
+      }
+      throw new Error("Saved layout failed validation");
+    }
+  } catch (e) {
+    console.error("Failed to load autosave", e);
+    if (saved) {
+      localStorage.setItem(AUTOSAVE_BACKUP_KEY, saved);
+      queueMicrotask(() =>
+        toast({
+          title: "Couldn't restore your saved design",
+          description: `Started from the Minimalist preset. The old data was kept in localStorage ("${AUTOSAVE_BACKUP_KEY}").`,
+          variant: "destructive",
+        }),
+      );
+    }
+  }
+  return withAppId(PRESETS.minimalist);
+}
+
+// Loaded once per page: React may call state initialisers more than once
+// (StrictMode), and loading shows toasts and writes a backup.
+let initialLayout: LayoutConfig | null = null;
 
 export function useFaceForge() {
-  const [config, setConfig] = useState<LayoutConfig>(() => {
-    try {
-      const saved = localStorage.getItem(AUTOSAVE_KEY);
-      if (saved) {
-        return JSON.parse(saved);
-      }
-    } catch (e) {
-      console.error("Failed to load autosave", e);
-    }
-    return PRESETS.minimalist;
-  });
+  const [config, setConfig] = useState<LayoutConfig>(
+    () => (initialLayout ??= loadInitialLayout()),
+  );
 
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
 
@@ -31,7 +98,13 @@ export function useFaceForge() {
   }, []);
 
   const updateDevice = useCallback((updates: Partial<LayoutConfig["device"]>) => {
-    setConfig((prev) => ({ ...prev, device: { ...prev.device, ...updates } }));
+    setConfig((prev) => {
+      // Switching device rescales the whole layout to the new screen size
+      if (updates.id && updates.id !== prev.device.id) {
+        return retargetLayout(prev, updates.id);
+      }
+      return { ...prev, device: { ...prev.device, ...updates } };
+    });
   }, []);
 
   const updateDisplay = useCallback((updates: Partial<LayoutConfig["display"]>) => {
@@ -76,7 +149,8 @@ export function useFaceForge() {
   const loadPreset = useCallback((presetName: string) => {
     const preset = PRESETS[presetName];
     if (preset) {
-      setConfig(preset);
+      // A preset starts a new project: give it a fresh app id
+      setConfig({ ...preset, meta: { ...preset.meta, appId: newAppId() } });
       setSelectedFieldId(null);
     }
   }, []);

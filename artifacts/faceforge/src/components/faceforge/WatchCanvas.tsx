@@ -2,9 +2,20 @@ import { useRef, useCallback } from "react";
 import {
   LayoutConfig,
   Field,
-  FIELD_PLACEHOLDER,
   ProgressStyle,
   Sport,
+  DeviceId,
+  SPORT_ICONS,
+  SPORT_ICON_STROKES,
+  fieldPlaceholder,
+  resolveGarminFont,
+  isNumericOnlyField,
+  sportStackMetrics,
+  PROGRESS_FIELD_TYPES,
+  PROGRESS_PREVIEW_FRACTION,
+  progressBarTop,
+  progressSweep,
+  progressColors,
 } from "@/types/LayoutConfig";
 import { FIELD_ICONS } from "@/lib/field-icons";
 
@@ -23,52 +34,34 @@ function SportIcon({
   sport: FeaturedSport;
   size: number;
 }) {
-  const commonProps = {
-    width: size,
-    height: size,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
-  };
-
-  if (sport === "swim") {
-    return (
-      <svg {...commonProps}>
-        <circle cx="6.5" cy="5.5" r="2" fill="currentColor" stroke="none" />
-        <path d="M3.5 10.5h4l2.5-2.5 3.5 3.5" />
-        <path d="M13.5 11.5 17 9l3.5 1.5" />
-        <path d="M3 16.5c1.6 1.1 3.2 1.1 4.8 0 1.6-1.1 3.2-1.1 4.8 0 1.6 1.1 3.2 1.1 4.8 0 1.6-1.1 3.2-1.1 4.8 0" />
-        <path d="M3 20c1.6 1.1 3.2 1.1 4.8 0 1.6-1.1 3.2-1.1 4.8 0 1.6 1.1 3.2 1.1 4.8 0 1.6-1.1 3.2-1.1 4.8 0" />
-      </svg>
-    );
-  }
-
-  if (sport === "bike") {
-    return (
-      <svg {...commonProps}>
-        <circle cx="6" cy="17" r="3.5" />
-        <circle cx="18" cy="17" r="3.5" />
-        <path d="m6 17 4-8 4 8 4-8" />
-        <path d="M10 9h4" />
-        <path d="M14 9h3l1 2" />
-        <path d="M10 9 8 6H5" />
-      </svg>
-    );
-  }
-
+  // Same artwork the code generator exports as SVG drawables for the watch
   return (
-    <svg {...commonProps}>
-      <circle cx="14.5" cy="4.5" r="2" fill="currentColor" stroke="none" />
-      <path d="m13.5 7-2.5 5 4 2.5 3.5-2.5" />
-      <path d="m11 12-4.5 4" />
-      <path d="m15 14.5-2 4.5" />
-      <path d="m13 19-4.5 2" />
-      <path d="m13 19 4.5 1" />
-      <path d="m15.5 8.5 3-2" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={SPORT_ICON_STROKES[sport]}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      style={{ display: "block" }}
+    >
+      {SPORT_ICONS[sport].map((s, i) =>
+        s.kind === "circle" ? (
+          <circle
+            key={i}
+            cx={s.cx}
+            cy={s.cy}
+            r={s.r}
+            fill={s.fill ? "currentColor" : "none"}
+            stroke={s.fill ? "none" : "currentColor"}
+          />
+        ) : (
+          <path key={i} d={s.d} />
+        ),
+      )}
     </svg>
   );
 }
@@ -86,65 +79,72 @@ function getBg(config: LayoutConfig): string {
   return "#000000";
 }
 
+// Preview of a progressStyle, using the same geometry as the generated watch
+// code (lib/api-zod garminDevices.ts): arcs/rings centred on the field and
+// swept clockwise from their start angle, bars just under the text.
+// Shows PROGRESS_PREVIEW_FRACTION in place of live data.
 function renderProgressShape(
   ps: ProgressStyle,
   field: Field,
-  scale: number
+  scale: number,
+  textCenterY: number,
+  textHeight: number,
 ): React.ReactNode {
+  const { track, fill } = progressColors(field as never);
   if (ps.shape === "arc" || ps.shape === "ring") {
     const r = ps.radius * scale;
     const thickness = ps.thickness * scale;
-    const circumference = 2 * Math.PI * r;
-    const fill = ps.shape === "arc" ? 0.68 : 1;
+    const half = r + thickness / 2;
+    const { start, sweep } = progressSweep(ps);
+    const point = (deg: number) => {
+      const a = (deg * Math.PI) / 180;
+      return `${half + r * Math.cos(a)} ${half + r * Math.sin(a)}`;
+    };
+    // Clockwise SVG arc path (y grows downward, so positive angles turn clockwise)
+    const arcPath = (deg: number) =>
+      deg >= 359.5
+        ? null
+        : `M ${point(start)} A ${r} ${r} 0 ${deg > 180 ? 1 : 0} 1 ${point(start + deg)}`;
+    const shape = (deg: number, color: string) => {
+      const d = arcPath(deg);
+      return d ? (
+        <path d={d} fill="none" stroke={color} strokeWidth={thickness} />
+      ) : (
+        <circle cx={half} cy={half} r={r} fill="none" stroke={color} strokeWidth={thickness} />
+      );
+    };
     return (
       <svg
         style={{
           position: "absolute",
-          left: field.x * scale - r - thickness / 2,
-          top: field.y * scale - r - thickness / 2,
-          width: (r + thickness / 2) * 2,
-          height: (r + thickness / 2) * 2,
+          left: field.x * scale - half,
+          top: field.y * scale - half,
+          width: half * 2,
+          height: half * 2,
           overflow: "visible",
           pointerEvents: "none",
           zIndex: field.zIndex,
         }}
       >
-        <circle
-          cx={r + thickness / 2}
-          cy={r + thickness / 2}
-          r={r}
-          fill="none"
-          stroke={field.style.backgroundColor ?? "#333333"}
-          strokeWidth={thickness}
-        />
-        <circle
-          cx={r + thickness / 2}
-          cy={r + thickness / 2}
-          r={r}
-          fill="none"
-          stroke={field.style.color}
-          strokeWidth={thickness}
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - fill)}
-          strokeLinecap="round"
-          transform={`rotate(-90 ${r + thickness / 2} ${r + thickness / 2})`}
-        />
+        {shape(sweep, track)}
+        {shape(sweep * PROGRESS_PREVIEW_FRACTION, fill)}
       </svg>
     );
   }
   if (ps.shape === "bar") {
     const w = ps.width * scale;
     const h = ps.height * scale;
+    const radius = Math.min(ps.radius ?? ps.height / 2, ps.height / 2) * scale;
     return (
       <div
         style={{
           position: "absolute",
           left: field.x * scale - w / 2,
-          top: field.y * scale + 4 * scale,
+          top: (textCenterY + progressBarTop(textHeight)) * scale,
           width: w,
           height: h,
-          borderRadius: ps.radius ? ps.radius * scale : h / 2,
-          background: field.style.backgroundColor ?? "#333333",
+          borderRadius: radius,
+          background: track,
           overflow: "hidden",
           zIndex: field.zIndex,
           pointerEvents: "none",
@@ -152,10 +152,10 @@ function renderProgressShape(
       >
         <div
           style={{
-            width: "68%",
+            width: `${PROGRESS_PREVIEW_FRACTION * 100}%`,
             height: "100%",
-            background: field.style.color,
-            borderRadius: "inherit",
+            background: fill,
+            borderRadius: radius,
           }}
         />
       </div>
@@ -166,6 +166,7 @@ function renderProgressShape(
 
 interface FieldNodeProps {
   field: Field;
+  deviceId: DeviceId;
   scale: number;
   isSelected: boolean;
   onSelect: (id: string) => void;
@@ -173,7 +174,7 @@ interface FieldNodeProps {
   onResizeEnd: (id: string, w: number, h: number) => void;
 }
 
-function FieldNode({ field, scale, isSelected, onSelect, onDragEnd, onResizeEnd }: FieldNodeProps) {
+function FieldNode({ field, deviceId, scale, isSelected, onSelect, onDragEnd, onResizeEnd }: FieldNodeProps) {
   const dragStart = useRef<{ mx: number; my: number; fx: number; fy: number } | null>(null);
   const resizeStart = useRef<{ mx: number; my: number; fw: number; fh: number } | null>(null);
 
@@ -237,7 +238,10 @@ function FieldNode({ field, scale, isSelected, onSelect, onDragEnd, onResizeEnd 
 
   if (!field.visible) return null;
 
-  const placeholder = FIELD_PLACEHOLDER[field.type] ?? field.type;
+  const placeholder = fieldPlaceholder(field);
+  // The built-in Garmin font this field will use on the selected device;
+  // the preview uses its real line height so layout matches the watch.
+  const font = resolveGarminFont(deviceId, field.style.fontSize, isNumericOnlyField(field as never));
   const label =
     field.style.prefix || field.style.suffix
       ? `${field.style.prefix ?? ""}${placeholder}${field.style.suffix ?? ""}`
@@ -245,18 +249,21 @@ function FieldNode({ field, scale, isSelected, onSelect, onDragEnd, onResizeEnd 
 
   const opacity = field.style.opacity !== undefined ? field.style.opacity / 100 : 1;
 
-  const hasProgress = "progressStyle" in field && field.progressStyle;
-  const psNode = hasProgress
-    ? renderProgressShape((field as { progressStyle: ProgressStyle }).progressStyle, field, scale)
-    : null;
   const fieldSport = "sport" in field ? field.sport : undefined;
-  const sportIcon =
-    field.showIcon && isFeaturedSport(fieldSport) ? (
-      <SportIcon
-        sport={fieldSport}
-        size={Math.max(14, field.style.fontSize * scale * 0.9)}
-      />
-    ) : null;
+  const stack = sportStackMetrics(field.style.fontSize, font.height);
+  const hasSportIcon = !!field.showIcon && isFeaturedSport(fieldSport);
+  const sportIcon = hasSportIcon ? (
+    <SportIcon sport={fieldSport as FeaturedSport} size={stack.iconSize * scale} />
+  ) : null;
+
+  // Only types the generator draws progress for (see PROGRESS_FIELD_TYPES)
+  const progressStyle = PROGRESS_FIELD_TYPES.has(field.type)
+    ? (field as { progressStyle?: ProgressStyle }).progressStyle
+    : undefined;
+  const textCenterY = field.y + (hasSportIcon ? stack.textCenter : 0);
+  const psNode = progressStyle
+    ? renderProgressShape(progressStyle, field, scale, textCenterY, font.height)
+    : null;
 
   return (
     <>
@@ -296,7 +303,8 @@ function FieldNode({ field, scale, isSelected, onSelect, onDragEnd, onResizeEnd 
         <span
           style={{
             position: "relative",
-            fontSize: field.style.fontSize * scale,
+            fontSize: font.cssSize * scale,
+            lineHeight: `${font.height * scale}px`,
             fontWeight: field.style.fontWeight,
             color: field.style.color,
             textAlign: field.style.align,
@@ -313,11 +321,10 @@ function FieldNode({ field, scale, isSelected, onSelect, onDragEnd, onResizeEnd 
           {sportIcon ? (
             <span
               style={{
-                display: "inline-flex",
+                display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                verticalAlign: "middle",
-                gap: Math.max(1, field.style.fontSize * scale * 0.05),
+                gap: stack.gap * scale,
               }}
             >
               {sportIcon}
@@ -470,6 +477,7 @@ export function WatchCanvas({
           <FieldNode
             key={field.id}
             field={field}
+            deviceId={config.device.id}
             scale={scale}
             isSelected={selectedFieldId === field.id}
             onSelect={onSelectField}

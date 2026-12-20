@@ -13,8 +13,8 @@
 #
 # ENVIRONMENT VARIABLES (override defaults):
 #   CONNECTIQ_SDK_PATH — SDK install directory (default: /opt/connectiq-sdk)
-#   CONNECTIQ_KEY_PATH — Path for generated .pem key
-#                        (default: <SDK>/developer_key/developer_key.pem)
+#   CONNECTIQ_KEY_PATH — Path for the generated PKCS#8 DER key used by monkeyc
+#                        (default: <SDK>/developer_key/developer_key.der)
 #
 # SDK version pinned below — update SDK_VERSION + SDK_SHA256 when upgrading.
 # Garmin SDK downloads: https://developer.garmin.com/connect-iq/sdk/
@@ -148,8 +148,16 @@ fi
 
 # ── Step 4: Generate developer signing key ────────────────────────────────────
 echo "[4/4] Generating developer signing key..."
-if [ -f "${KEY_DIR}/developer_key.pem" ]; then
-    echo "      [skip] Key already exists at ${KEY_DIR}/developer_key.pem"
+if [ -f "${KEY_DIR}/developer_key.der" ]; then
+    echo "      [skip] Key already exists at ${KEY_DIR}/developer_key.der"
+elif [ -f "${KEY_DIR}/developer_key.pem" ]; then
+    # Earlier versions of this script only pointed the server at the PEM key,
+    # which monkeyc cannot load — derive the DER form from it.
+    openssl pkcs8 -topk8 -inform PEM -outform DER \
+        -in "${KEY_DIR}/developer_key.pem" -nocrypt \
+        -out "${KEY_DIR}/developer_key.der"
+    chmod 600 "${KEY_DIR}/developer_key.der"
+    echo "      Converted existing PEM key to ${KEY_DIR}/developer_key.der"
 else
     if ! command -v openssl &>/dev/null; then
         echo "  ERROR: openssl not found."
@@ -160,15 +168,15 @@ else
 
     mkdir -p "${KEY_DIR}"
 
-    # Generate RSA-4096 private key (PEM) — passed to monkeyc via -y flag
+    # Generate RSA-4096 private key (PEM), then convert it to PKCS#8 DER —
+    # the DER file is what monkeyc's -y flag accepts (it rejects PEM).
     openssl genrsa -out "${KEY_DIR}/developer_key.pem" 4096 2>/dev/null
-    # DER form (not required by monkeyc but provided for completeness)
     openssl pkcs8 -topk8 -inform PEM -outform DER \
         -in "${KEY_DIR}/developer_key.pem" -nocrypt \
         -out "${KEY_DIR}/developer_key.der" 2>/dev/null
 
     chmod 600 "${KEY_DIR}/developer_key.pem" "${KEY_DIR}/developer_key.der"
-    echo "      Key: ${KEY_DIR}/developer_key.pem"
+    echo "      Key: ${KEY_DIR}/developer_key.der"
 fi
 
 # ── Done ──────────────────────────────────────────────────────────────────────
@@ -178,7 +186,7 @@ echo ""
 echo "Set these in your server environment (.env or system env):"
 echo ""
 echo "  CONNECTIQ_SDK_PATH=${INSTALL_DIR}"
-echo "  CONNECTIQ_KEY_PATH=${KEY_DIR}/developer_key.pem"
+echo "  CONNECTIQ_KEY_PATH=${KEY_DIR}/developer_key.der"
 echo ""
 echo "Then restart the api-server workflow — the 'Compile .prg' button will enable."
 echo ""

@@ -7,24 +7,19 @@
 //   2. Set CONNECTIQ_SDK_PATH and CONNECTIQ_KEY_PATH environment variables (or use defaults).
 //
 // Sideloading the .prg:
-//   Connect your watch via USB, open Garmin Express, and use "Load Apps" to install the .prg.
+//   Connect the watch via USB and copy the .prg into its GARMIN/Apps folder;
+//   the watch installs it after you disconnect. (Garmin Express cannot load .prg files.)
 
 import { Router, type IRouter, type Request, type Response } from "express";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import { mkdtemp, writeFile, readFile, rm, mkdir } from "fs/promises";
-import { join } from "path";
+import { join, dirname } from "path";
 import { tmpdir } from "os";
 import { randomUUID } from "crypto";
 import { LayoutConfigSchema } from "../lib/layoutConfig.js";
-import {
-  DEVICE_MAP,
-  generateWatchFaceMc,
-  generateManifest,
-  generateLayoutXml,
-  generateStringsXml,
-} from "./generate.js";
-import { MONKEYC_BIN, KEY_PATH, isSdkAvailable } from "../lib/sdk.js";
+import { DEVICE_MAP, generateProjectFiles } from "./generate.js";
+import { MONKEYC_BIN, KEY_PATH, isSdkAvailable, monkeycCommand } from "../lib/sdk.js";
 
 const router: IRouter = Router();
 const execFileAsync = promisify(execFile);
@@ -65,47 +60,36 @@ router.post("/compile", async (req: Request, res: Response) => {
   const tmpDir = await mkdtemp(join(tmpdir(), `faceforge-compile-`));
 
   try {
-    // Set up directory structure matching Connect IQ project layout
-    const sourceDir = join(tmpDir, "source");
-    const resourcesDir = join(tmpDir, "resources");
-    const layoutsDir = join(resourcesDir, "layouts");
-    const stringsDir = join(resourcesDir, "strings");
-
-    await Promise.all([
-      mkdir(sourceDir, { recursive: true }),
-      mkdir(layoutsDir, { recursive: true }),
-      mkdir(stringsDir, { recursive: true }),
-    ]);
-
-    // Write all four generated source files
-    await Promise.all([
-      writeFile(join(sourceDir, "WatchFace.mc"), generateWatchFaceMc(config), "utf8"),
-      writeFile(join(tmpDir, "manifest.xml"), generateManifest(config), "utf8"),
-      writeFile(join(layoutsDir, "layout.xml"), generateLayoutXml(config), "utf8"),
-      writeFile(join(stringsDir, "strings.xml"), generateStringsXml(config), "utf8"),
-    ]);
+    // Write the full Connect IQ project (same files as the .zip export)
+    const files = generateProjectFiles(config);
+    await Promise.all(
+      Object.entries(files).map(async ([relPath, data]) => {
+        const target = join(tmpDir, relPath);
+        await mkdir(dirname(target), { recursive: true });
+        await writeFile(target, data);
+      }),
+    );
+    const junglePath = join(tmpDir, "monkey.jungle");
 
     const outputPrg = join(tmpDir, `${safeName}_watchface.prg`);
 
     // Run monkeyc:
-    //   -m  manifest.xml
-    //   -z  resources/  (resources directory)
+    //   -f  monkey.jungle  (project file: manifest + source/ + resources/)
     //   -o  output.prg
-    //   --device  <device-product-id>
-    //   -y  developer_key.pem  (private signing key)
+    //   -d  <device-product-id>
+    //   -y  developer_key.der  (private signing key, PKCS#8 DER — PEM is rejected)
     //   -w  (enable warnings; non-fatal)
-    //   <source files...>
     const args = [
-      "-m", join(tmpDir, "manifest.xml"),
-      "-z", resourcesDir,
+      "-f", junglePath,
       "-o", outputPrg,
-      "--device", deviceProductId,
+      "-d", deviceProductId,
       "-y", KEY_PATH,
       "-w",
-      join(sourceDir, "WatchFace.mc"),
     ];
 
-    await execFileAsync(MONKEYC_BIN, args, {
+    const cmd = monkeycCommand(args);
+    await execFileAsync(cmd.file, cmd.args, {
+      windowsVerbatimArguments: cmd.windowsVerbatimArguments,
       timeout: COMPILE_TIMEOUT_MS,
       env: {
         ...process.env,

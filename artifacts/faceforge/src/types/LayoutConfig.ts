@@ -20,7 +20,24 @@ export {
   BackgroundSchema,
 } from "@workspace/api-zod";
 
-import type { Field, DeviceId } from "@workspace/api-zod";
+import type { Field, DeviceId, LayoutConfig, ProgressStyle } from "@workspace/api-zod";
+import { DEVICE_SPECS } from "@workspace/api-zod";
+
+export {
+  DEVICE_SPECS,
+  resolveGarminFont,
+  isNumericOnlyField,
+  sportStackMetrics,
+  SPORT_ICONS,
+  SPORT_ICON_STROKE,
+  SPORT_ICON_STROKES,
+  PROGRESS_FIELD_TYPES,
+  PROGRESS_PREVIEW_FRACTION,
+  progressBarTop,
+  progressSweep,
+  progressColors,
+} from "@workspace/api-zod";
+export type { IconSport, ResolvedFont } from "@workspace/api-zod";
 
 export interface BaseField {
   id: string;
@@ -48,20 +65,63 @@ export interface BaseField {
   };
 }
 
+// Real screen sizes, measured in the Connect IQ simulator (see
+// lib/api-zod/src/garminDevices.ts, shared with the code generator)
 export const DEVICES: Record<
   DeviceId,
   { label: string; shape: "round" | "square"; width: number; height: number }
-> = {
-  forerunner165: { label: "Forerunner 165", shape: "round", width: 227, height: 227 },
-  forerunner255m: { label: "Forerunner 255 Music", shape: "round", width: 218, height: 218 },
-  forerunner265: { label: "Forerunner 265", shape: "round", width: 260, height: 260 },
-  forerunner965: { label: "Forerunner 965", shape: "round", width: 260, height: 260 },
-  fenix7: { label: "Fenix 7", shape: "round", width: 260, height: 260 },
-  fenix7s: { label: "Fenix 7S", shape: "round", width: 240, height: 240 },
-  epix2: { label: "Epix Gen 2", shape: "round", width: 390, height: 390 },
-  venu3: { label: "Venu 3", shape: "round", width: 454, height: 454 },
-  vivoactive5: { label: "Vivoactive 5", shape: "square", width: 390, height: 390 },
-};
+> = Object.fromEntries(
+  Object.entries(DEVICE_SPECS).map(([id, s]) => [
+    id,
+    { label: s.label, shape: s.shape, width: s.width, height: s.height },
+  ]),
+) as Record<DeviceId, { label: string; shape: "round" | "square"; width: number; height: number }>;
+
+/**
+ * Move a layout to another device: positions, sizes and font sizes scale with
+ * the screen, so the design keeps its proportions instead of falling off the
+ * edge (or bunching in a corner) on a different resolution.
+ */
+export function retargetLayout(config: LayoutConfig, deviceId: DeviceId): LayoutConfig {
+  const d = DEVICES[deviceId];
+  const k = d.width / config.device.width;
+  const s = (v: number) => Math.round(v * k);
+  const fields = config.fields.map((f) => {
+    const out = {
+      ...f,
+      x: s(f.x),
+      y: s(f.y),
+      width: f.width !== undefined ? s(f.width) : undefined,
+      height: f.height !== undefined ? s(f.height) : undefined,
+      style: { ...f.style, fontSize: Math.max(6, s(f.style.fontSize)) },
+    } as Field & { progressStyle?: ProgressStyle };
+    const ps = out.progressStyle;
+    if (ps) {
+      out.progressStyle =
+        ps.shape === "bar"
+          ? { ...ps, width: s(ps.width), height: s(ps.height), radius: ps.radius !== undefined ? s(ps.radius) : undefined }
+          : { ...ps, radius: s(ps.radius), thickness: s(ps.thickness) };
+    }
+    return out as Field;
+  });
+  return {
+    ...config,
+    device: { id: deviceId, shape: d.shape, width: d.width, height: d.height },
+    fields,
+  };
+}
+
+/** Text the editor previews for a field (mirrors what the watch shows). */
+export function fieldPlaceholder(field: Field): string {
+  if (field.type === "WEEKLY_DISTANCE") {
+    // "all" has no data source on the watch and shows "--"
+    if (field.sport === "all") return "--";
+    const sample = field.sport === "swim" ? 2.4 : field.sport === "bike" ? 96.5 : 42.3;
+    const value = field.unit === "m" || field.unit === "yd" ? String(Math.round(sample * 1000)) : sample.toFixed(1);
+    return field.showUnit === false ? value : `${value} ${field.unit}`;
+  }
+  return FIELD_PLACEHOLDER[field.type] ?? field.type;
+}
 
 export const FIELD_PLACEHOLDER: Record<string, string> = {
   TIME: "10:24",

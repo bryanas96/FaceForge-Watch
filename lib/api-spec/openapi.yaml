@@ -154,6 +154,10 @@ components:
               type: string
             presetBase:
               type: string
+            appId:
+              type: string
+              format: uuid
+              description: Connect IQ application id, stable per project
         device:
           type: object
           required: [id, shape, width, height]
