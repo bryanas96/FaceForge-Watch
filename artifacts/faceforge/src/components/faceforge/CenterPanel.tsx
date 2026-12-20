@@ -39,6 +39,24 @@ const THEME_ICONS = {
   amoled: Zap,
 };
 
+interface ApiError {
+  error?: string;
+  stderr?: string;
+  details?: Record<string, string> | Array<{ path?: (string | number)[]; message?: string }>;
+}
+
+// Turns the server's 400 body into "error — fields.2.style.color: Invalid color (+1 more)".
+function describeApiError(err: ApiError, fallback: string): string {
+  const base = err.error ?? fallback;
+  const entries = Array.isArray(err.details)
+    ? err.details.map((d) => [(d.path ?? []).join("."), d.message ?? ""] as const)
+    : Object.entries(err.details ?? {});
+  if (entries.length === 0) return base;
+  const [path, message] = entries[0];
+  const more = entries.length > 1 ? ` (+${entries.length - 1} more)` : "";
+  return `${base} — ${path ? `${path}: ` : ""}${message}${more}`;
+}
+
 export function CenterPanel({
   config,
   updateConfig,
@@ -84,8 +102,8 @@ export function CenterPanel({
         body: JSON.stringify(config),
       });
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error((err as { error?: string }).error ?? "Export failed");
+        const err = (await res.json().catch(() => ({}))) as ApiError;
+        throw new Error(describeApiError(err, "Export failed"));
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -117,14 +135,11 @@ export function CenterPanel({
         body: JSON.stringify(config),
       });
       if (!res.ok) {
-        const err = await res.json().catch(() => ({})) as {
-          error?: string;
-          stderr?: string;
-        };
+        const err = (await res.json().catch(() => ({}))) as ApiError;
         const detail = err.stderr
           ? `\n${err.stderr.slice(0, 300)}${err.stderr.length > 300 ? "…" : ""}`
           : "";
-        throw new Error((err.error ?? "Compilation failed") + detail);
+        throw new Error(describeApiError(err, "Compilation failed") + detail);
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -136,7 +151,7 @@ export function CenterPanel({
       URL.revokeObjectURL(url);
       toast({
         title: "Compilation complete",
-        description: `${safeName}_watchface.prg ready — sideload via Garmin Express`,
+        description: `${safeName}_watchface.prg ready — copy it to GARMIN/Apps on the watch over USB`,
       });
     } catch (e) {
       toast({
@@ -178,6 +193,7 @@ export function CenterPanel({
           }
           className="bg-transparent text-sm font-medium text-foreground border-none outline-none focus:bg-muted/30 rounded px-1 py-0.5 w-36 min-w-0"
           placeholder="Watch face name"
+          maxLength={64}
         />
 
         <div className="w-px h-4 bg-border shrink-0" />

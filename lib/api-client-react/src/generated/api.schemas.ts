@@ -38,6 +38,7 @@ export type LayoutConfigInputMeta = {
   author?: string;
   createdAt: string;
   presetBase?: string;
+  appId?: string;
 };
 
 export type LayoutConfigInputDeviceId = typeof LayoutConfigInputDeviceId[keyof typeof LayoutConfigInputDeviceId];

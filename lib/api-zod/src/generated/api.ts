@@ -38,7 +38,8 @@ export const GenerateWatchFaceBody = zod.object({
   "name": zod.string(),
   "author": zod.string().optional(),
   "createdAt": zod.string(),
-  "presetBase": zod.string().optional()
+  "presetBase": zod.string().optional(),
+  "appId": zod.string().uuid().optional()
 }),
   "device": zod.object({
   "id": zod.enum(['forerunner165', 'forerunner255m', 'forerunner265', 'forerunner965', 'fenix7', 'fenix7s', 'epix2', 'venu3', 'vivoactive5']),
@@ -69,7 +70,8 @@ export const CompileWatchFaceBody = zod.object({
   "name": zod.string(),
   "author": zod.string().optional(),
   "createdAt": zod.string(),
-  "presetBase": zod.string().optional()
+  "presetBase": zod.string().optional(),
+  "appId": zod.string().uuid().optional()
 }),
   "device": zod.object({
   "id": zod.enum(['forerunner165', 'forerunner255m', 'forerunner265', 'forerunner965', 'fenix7', 'fenix7s', 'epix2', 'venu3', 'vivoactive5']),

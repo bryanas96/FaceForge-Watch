@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Trash2, Copy, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -17,6 +18,10 @@ import {
   Field,
   FieldStyle,
   Background,
+  DeviceId,
+  resolveGarminFont,
+  isNumericOnlyField,
+  PROGRESS_FIELD_TYPES,
 } from "@/types/LayoutConfig";
 import { FIELD_ICONS } from "@/lib/field-icons";
 
@@ -49,6 +54,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+
+// The text box keeps a local draft while typing and only commits a complete
+// #RRGGBB, so the layout (and its autosave) never holds a half-typed colour.
 function ColorInput({
   value,
   onChange,
@@ -56,31 +65,56 @@ function ColorInput({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+  const invalid = !HEX_COLOR.test(draft);
+
   return (
     <div className="flex items-center gap-1.5">
       <input
         type="color"
-        value={value}
+        value={HEX_COLOR.test(value) ? value : "#ffffff"}
         onChange={(e) => onChange(e.target.value)}
         className="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0"
       />
       <Input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-6 text-xs w-20 font-mono px-1.5"
+        value={draft}
+        maxLength={7}
+        onChange={(e) => {
+          const v = e.target.value.trim();
+          setDraft(v);
+          if (HEX_COLOR.test(v)) onChange(v);
+        }}
+        onBlur={() => setDraft(value)}
+        aria-invalid={invalid}
+        title={invalid ? "Use #RRGGBB" : undefined}
+        className={`h-6 text-xs w-20 font-mono px-1.5 ${invalid ? "border-destructive" : ""}`}
       />
     </div>
   );
 }
 
+// Number inputs: ignore empty / non-finite values (e.g. a cleared box or
+// "1e999") instead of writing 0 or Infinity into the layout.
+function finiteNumber(raw: string): number | undefined {
+  if (raw.trim() === "") return undefined;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : undefined;
+}
+
 function FieldStyleEditor({
   field,
+  deviceId,
   updateField,
 }: {
   field: Field;
+  deviceId: DeviceId;
   updateField: (id: string, u: Partial<Field> | ((f: Field) => Field)) => void;
 }) {
   const s = field.style;
+  // Garmin watches only have a few built-in fonts; show which one this size
+  // maps to on the selected device (the canvas previews that exact font).
+  const garminFont = resolveGarminFont(deviceId, s.fontSize, isNumericOnlyField(field as never));
 
   const updStyle = (updates: Partial<FieldStyle>) =>
     updateField(field.id, { style: { ...s, ...updates } } as Partial<Field>);
@@ -103,6 +137,12 @@ function FieldStyleEditor({
             className="w-28"
           />
         </Row>
+        <p
+          className="text-[10px] text-muted-foreground text-right -mt-1"
+          data-testid="style-panel-garmin-font"
+        >
+          Watch font: {garminFont.font.replace(/_/g, " ").toLowerCase()} ({garminFont.height}px)
+        </p>
         <Row label="Weight">
           <div className="flex gap-1">
             {(["normal", "bold"] as const).map((w) => (
@@ -217,7 +257,7 @@ function FieldStyleEditor({
           <Input
             type="number"
             value={field.x}
-            onChange={(e) => updField({ x: Number(e.target.value) })}
+            onChange={(e) => { const n = finiteNumber(e.target.value); if (n !== undefined) updField({ x: n }); }}
             className="h-6 text-xs w-20 px-1.5"
           />
         </Row>
@@ -225,7 +265,7 @@ function FieldStyleEditor({
           <Input
             type="number"
             value={field.y}
-            onChange={(e) => updField({ y: Number(e.target.value) })}
+            onChange={(e) => { const n = finiteNumber(e.target.value); if (n !== undefined) updField({ y: n }); }}
             className="h-6 text-xs w-20 px-1.5"
           />
         </Row>
@@ -233,7 +273,7 @@ function FieldStyleEditor({
           <Input
             type="number"
             value={field.zIndex}
-            onChange={(e) => updField({ zIndex: Number(e.target.value) })}
+            onChange={(e) => { const n = finiteNumber(e.target.value); if (n !== undefined) updField({ zIndex: n }); }}
             className="h-6 text-xs w-20 px-1.5"
           />
         </Row>
@@ -246,6 +286,7 @@ function FieldStyleEditor({
           <Input
             value={s.prefix ?? ""}
             onChange={(e) => updStyle({ prefix: e.target.value })}
+            maxLength={16}
             className="h-6 text-xs w-28 px-1.5"
             placeholder="e.g. HR:"
           />
@@ -254,6 +295,7 @@ function FieldStyleEditor({
           <Input
             value={s.suffix ?? ""}
             onChange={(e) => updStyle({ suffix: e.target.value })}
+            maxLength={16}
             className="h-6 text-xs w-28 px-1.5"
             placeholder="e.g. bpm"
           />
@@ -284,11 +326,9 @@ function FieldStyleEditor({
   );
 }
 
-const PROGRESS_CAPABLE_TYPES = new Set([
-  "HEART_RATE", "STEPS", "CALORIES", "BODY_BATTERY", "BATTERY",
-  "WEEKLY_DISTANCE", "WEEKLY_DURATION", "WEEKLY_GOAL",
-  "TRAINING_LOAD", "STRESS", "SPO2", "HRV",
-]);
+// Same set the generator draws (lib/api-zod garminDevices.ts); other types
+// have no progressStyle in the schema or no data to fill it.
+const PROGRESS_CAPABLE_TYPES = PROGRESS_FIELD_TYPES;
 
 function ProgressStyleEditor({
   field,
@@ -327,7 +367,8 @@ function ProgressStyleEditor({
       <Section title="Progress Indicator">
         <Row label="Shape">
           <div className="flex gap-1 flex-wrap">
-            {["none", "bar", "arc", "ring"].map((sh) => (
+            {/* WEEKLY_GOAL always has an indicator (required by the schema) */}
+            {(field.type === "WEEKLY_GOAL" ? ["bar", "arc", "ring"] : ["none", "bar", "arc", "ring"]).map((sh) => (
               <Button
                 key={sh}
                 size="sm"
@@ -346,7 +387,7 @@ function ProgressStyleEditor({
               <Input
                 type="number"
                 value={ps.width}
-                onChange={(e) => updPs({ width: Number(e.target.value) })}
+                onChange={(e) => { const n = finiteNumber(e.target.value); if (n !== undefined) updPs({ width: n }); }}
                 className="h-6 text-xs w-20 px-1.5"
               />
             </Row>
@@ -354,7 +395,7 @@ function ProgressStyleEditor({
               <Input
                 type="number"
                 value={ps.height}
-                onChange={(e) => updPs({ height: Number(e.target.value) })}
+                onChange={(e) => { const n = finiteNumber(e.target.value); if (n !== undefined) updPs({ height: n }); }}
                 className="h-6 text-xs w-20 px-1.5"
               />
             </Row>
@@ -362,7 +403,7 @@ function ProgressStyleEditor({
               <Input
                 type="number"
                 value={ps.radius ?? 4}
-                onChange={(e) => updPs({ radius: Number(e.target.value) })}
+                onChange={(e) => { const n = finiteNumber(e.target.value); if (n !== undefined) updPs({ radius: n }); }}
                 className="h-6 text-xs w-20 px-1.5"
               />
             </Row>
@@ -374,7 +415,7 @@ function ProgressStyleEditor({
               <Input
                 type="number"
                 value={ps.radius}
-                onChange={(e) => updPs({ radius: Number(e.target.value) })}
+                onChange={(e) => { const n = finiteNumber(e.target.value); if (n !== undefined) updPs({ radius: n }); }}
                 className="h-6 text-xs w-20 px-1.5"
               />
             </Row>
@@ -382,7 +423,7 @@ function ProgressStyleEditor({
               <Input
                 type="number"
                 value={ps.thickness}
-                onChange={(e) => updPs({ thickness: Number(e.target.value) })}
+                onChange={(e) => { const n = finiteNumber(e.target.value); if (n !== undefined) updPs({ thickness: n }); }}
                 className="h-6 text-xs w-20 px-1.5"
               />
             </Row>
@@ -392,7 +433,7 @@ function ProgressStyleEditor({
                   <Input
                     type="number"
                     value={(ps as { startAngle: number }).startAngle}
-                    onChange={(e) => updPs({ startAngle: Number(e.target.value) })}
+                    onChange={(e) => { const n = finiteNumber(e.target.value); if (n !== undefined) updPs({ startAngle: n }); }}
                     className="h-6 text-xs w-20 px-1.5"
                   />
                 </Row>
@@ -400,7 +441,7 @@ function ProgressStyleEditor({
                   <Input
                     type="number"
                     value={(ps as { endAngle: number }).endAngle}
-                    onChange={(e) => updPs({ endAngle: Number(e.target.value) })}
+                    onChange={(e) => { const n = finiteNumber(e.target.value); if (n !== undefined) updPs({ endAngle: n }); }}
                     className="h-6 text-xs w-20 px-1.5"
                   />
                 </Row>
@@ -460,6 +501,7 @@ function FieldSpecificEditor({
           <Input
             value={field.format}
             onChange={(e) => updField({ format: e.target.value })}
+            maxLength={20}
             className="h-6 text-xs w-28 px-1.5"
             placeholder="ddd DD MMM"
           />
@@ -530,6 +572,94 @@ function FieldSpecificEditor({
     );
   }
 
+  if (field.type === "WEEKLY_GOAL") {
+    const units = field.metric === "duration" ? ["h", "min"] : ["km", "mi", "m", "yd"];
+    return (
+      <Section title="Weekly Goal">
+        <Row label="Sport">
+          <Select value={field.sport} onValueChange={(v) => updField({ sport: v })}>
+            <SelectTrigger className="h-6 text-xs w-24">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {["run", "bike", "swim", "hike", "ski", "all"].map((s) => (
+                <SelectItem key={s} value={s} className="text-xs">
+                  {s}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Row>
+        <Row label="Metric">
+          <Select
+            value={field.metric}
+            onValueChange={(v) =>
+              // Switching metric resets the unit to one that metric understands
+              updField({ metric: v, unit: v === "duration" ? "h" : v === "distance" ? "km" : "kcal" })
+            }
+          >
+            <SelectTrigger className="h-6 text-xs w-24">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {["distance", "duration", "calories"].map((m) => (
+                <SelectItem key={m} value={m} className="text-xs">
+                  {m}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Row>
+        {field.metric === "calories" ? (
+          <p className="text-[10px] text-muted-foreground leading-snug">
+            Garmin doesn't give watch faces weekly calories, so this shows "--" on the watch.
+          </p>
+        ) : (
+          <Row label="Goal">
+            <Input
+              type="number"
+              value={field.goal}
+              onChange={(e) => {
+                const n = finiteNumber(e.target.value);
+                if (n !== undefined && n >= 0) updField({ goal: n });
+              }}
+              className="h-6 text-xs w-16 px-1.5"
+            />
+            <Select value={units.includes(field.unit) ? field.unit : units[0]} onValueChange={(v) => updField({ unit: v })}>
+              <SelectTrigger className="h-6 text-xs w-16">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {units.map((u) => (
+                  <SelectItem key={u} value={u} className="text-xs">
+                    {u}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Row>
+        )}
+        {field.metric === "distance" && field.sport === "all" && (
+          <p className="text-[10px] text-muted-foreground leading-snug">
+            "all" has no combined weekly distance on the watch; pick a sport.
+          </p>
+        )}
+        <Row label="Track">
+          <ColorInput
+            value={field.colors.background}
+            onChange={(v) => updField({ colors: { ...field.colors, background: v } })}
+          />
+        </Row>
+        <Row label="Fill">
+          <ColorInput
+            value={field.colors.fill}
+            onChange={(v) => updField({ colors: { ...field.colors, fill: v } })}
+          />
+        </Row>
+      </Section>
+    );
+  }
+
   if (field.type === "WEEKLY_DISTANCE") {
     return (
       <Section title="Weekly Distance">
@@ -566,12 +696,22 @@ function FieldSpecificEditor({
             type="number"
             value={field.goal ?? ""}
             onChange={(e) =>
-              updField({ goal: e.target.value ? Number(e.target.value) : undefined })
+              updField({ goal: finiteNumber(e.target.value) })
             }
             className="h-6 text-xs w-16 px-1.5"
             placeholder="e.g. 50"
           />
           <span className="text-xs text-muted-foreground">{field.unit}</span>
+        </Row>
+        <Row label="Show unit">
+          <Button
+            size="sm"
+            variant={field.showUnit !== false ? "default" : "outline"}
+            className="h-6 px-2 text-xs"
+            onClick={() => updField({ showUnit: field.showUnit === false })}
+          >
+            {field.showUnit !== false ? "On" : "Off"}
+          </Button>
         </Row>
         <Row label="Icon">
           <Button
@@ -583,6 +723,18 @@ function FieldSpecificEditor({
             {field.showIcon ? "On" : "Off"}
           </Button>
         </Row>
+        {field.sport === "all" && (
+          <p className="text-[10px] text-amber-400 leading-snug">
+            There is no all-sports weekly total on the watch: this field shows "--".
+          </p>
+        )}
+        {(field.sport === "swim" || field.sport === "hike" || field.sport === "ski") && (
+          <p className="text-[10px] text-muted-foreground leading-snug">
+            Summed from the watch's own activity history this week. Activities
+            recorded on another device, and multisport/triathlon legs, are not
+            included.
+          </p>
+        )}
       </Section>
     );
   }
@@ -629,7 +781,10 @@ function FieldSpecificEditor({
           <Input
             type="date"
             value={field.targetDate}
-            onChange={(e) => updField({ targetDate: e.target.value })}
+            onChange={(e) => {
+              // Ignore a cleared/partial date instead of storing ""
+              if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) updField({ targetDate: e.target.value });
+            }}
             className="h-6 text-xs w-32 px-1.5"
           />
         </Row>
@@ -637,6 +792,7 @@ function FieldSpecificEditor({
           <Input
             value={field.label}
             onChange={(e) => updField({ label: e.target.value })}
+            maxLength={32}
             className="h-6 text-xs w-28 px-1.5"
             placeholder="Event"
           />
@@ -664,7 +820,11 @@ function FieldSpecificEditor({
       <Section title="Custom Text">
         <textarea
           value={field.text}
-          onChange={(e) => updField({ text: e.target.value })}
+          onChange={(e) =>
+            // Line breaks are allowed; other control characters (tabs, etc.) are not
+            updField({ text: e.target.value.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u2028\u2029]/g, "") })
+          }
+          maxLength={120}
           className="w-full h-16 bg-muted/30 border border-border rounded text-xs p-1.5 resize-none focus:outline-none focus:ring-1 focus:ring-primary"
           placeholder="Your text here..."
         />
@@ -932,7 +1092,11 @@ export function RightPanel({
             </div>
           </div>
           <ScrollArea className="flex-1">
-            <FieldStyleEditor field={selectedField} updateField={updateField} />
+            <FieldStyleEditor
+              field={selectedField}
+              deviceId={config.device.id}
+              updateField={updateField}
+            />
           </ScrollArea>
         </>
       ) : (

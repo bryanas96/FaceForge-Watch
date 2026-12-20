@@ -11,4 +11,5 @@ export type LayoutConfigInputMeta = {
   author?: string;
   createdAt: string;
   presetBase?: string;
+  appId?: string;
 };

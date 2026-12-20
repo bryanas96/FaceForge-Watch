@@ -1,49 +1,99 @@
 import { z } from "zod";
 
+// ── Building blocks ───────────────────────────────────────────────────────────
+// Every value in a layout ends up inside generated Monkey C source or XML.
+// These primitives keep that safe: colours are exactly #RRGGBB (they become
+// 0xRRGGBB literals), text has no control characters (a newline would end a
+// `//` comment and turn the rest into code), numbers are finite and bounded
+// (no 1e21 / NaN literals), and ids are plain identifiers.
+
+const CONTROL_CHARS = /[\u0000-\u001f\u007f\u2028\u2029]/;
+// Same, but allowing "\n" for multi-line custom text
+const CONTROL_CHARS_EXCEPT_NEWLINE = /[\u0000-\u0009\u000b-\u001f\u007f\u2028\u2029]/;
+
+export const HexColorSchema = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/, "Expected a colour in #RRGGBB form");
+
+/** Single-line text, at most `max` characters, no control characters */
+export function safeText(max: number) {
+  return z
+    .string()
+    .max(max)
+    .refine((s) => !CONTROL_CHARS.test(s), "Must not contain line breaks or control characters");
+}
+
+/** Multi-line text: like safeText but "\n" is allowed */
+function safeMultilineText(max: number) {
+  return z
+    .string()
+    .max(max)
+    .refine((s) => !CONTROL_CHARS_EXCEPT_NEWLINE.test(s), "Must not contain control characters");
+}
+
+// Screen coordinates: the largest supported screen is 454 px; allow some
+// room off-screen but nothing absurd.
+const Coord = z.number().finite().min(-1000).max(2000);
+const Size = z.number().finite().min(0).max(2000);
+const Angle = z.number().finite().min(-3600).max(3600);
+
+const FieldIdSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{1,64}$/, "Field id must be 1–64 letters, digits, '_' or '-'");
+
+const IsoDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected a date as YYYY-MM-DD")
+  .refine((s) => {
+    const [y, m, d] = s.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }, "Not a valid calendar date");
+
 export const FieldStyleSchema = z.object({
-  fontSize: z.number(),
+  fontSize: z.number().finite().min(4).max(300),
   fontWeight: z.enum(["normal", "bold"]),
-  fontFamily: z.string().optional(),
-  color: z.string(),
+  fontFamily: safeText(64).optional(),
+  color: HexColorSchema,
   align: z.enum(["left", "center", "right"]),
   opacity: z.number().min(0).max(100).optional(),
-  padding: z.number().optional(),
+  padding: Size.optional(),
   backgroundShape: z.enum(["none", "circle", "pill", "roundedRect"]).optional(),
-  backgroundColor: z.string().optional(),
-  borderColor: z.string().optional(),
-  borderWidth: z.number().optional(),
-  prefix: z.string().optional(),
-  suffix: z.string().optional(),
+  backgroundColor: HexColorSchema.optional(),
+  borderColor: HexColorSchema.optional(),
+  borderWidth: Size.optional(),
+  prefix: safeText(16).optional(),
+  suffix: safeText(16).optional(),
 });
 
 export const ProgressStyleSchema = z.union([
   z.object({
     shape: z.literal("bar"),
-    width: z.number(),
-    height: z.number(),
-    radius: z.number().optional(),
+    width: Size,
+    height: Size,
+    radius: Size.optional(),
   }),
   z.object({
     shape: z.literal("arc"),
-    radius: z.number(),
-    thickness: z.number(),
-    startAngle: z.number(),
-    endAngle: z.number(),
+    radius: Size,
+    thickness: Size,
+    startAngle: Angle,
+    endAngle: Angle,
   }),
   z.object({
     shape: z.literal("ring"),
-    radius: z.number(),
-    thickness: z.number(),
+    radius: Size,
+    thickness: Size,
   }),
 ]);
 
 const BaseFieldSchema = z.object({
-  id: z.string(),
-  x: z.number(),
-  y: z.number(),
-  width: z.number().optional(),
-  height: z.number().optional(),
-  zIndex: z.number(),
+  id: FieldIdSchema,
+  x: Coord,
+  y: Coord,
+  width: Size.optional(),
+  height: Size.optional(),
+  zIndex: z.number().finite().min(-10000).max(10000),
   visible: z.boolean(),
   showIcon: z.boolean().optional(),
   style: FieldStyleSchema,
@@ -59,13 +109,13 @@ const TimeFieldSchema = BaseFieldSchema.extend({
 
 const DateFieldSchema = BaseFieldSchema.extend({
   type: z.literal("DATE"),
-  format: z.string(),
+  format: safeText(20),
 });
 
 const HeartRateFieldSchema = BaseFieldSchema.extend({
   type: z.literal("HEART_RATE"),
   showZone: z.boolean(),
-  zoneColors: z.array(z.string()).optional(),
+  zoneColors: z.array(HexColorSchema).max(10).optional(),
 });
 
 const StepsFieldSchema = BaseFieldSchema.extend({
@@ -80,7 +130,7 @@ const CaloriesFieldSchema = BaseFieldSchema.extend({
 const BatteryFieldSchema = BaseFieldSchema.extend({
   type: z.literal("BATTERY"),
   displayAs: z.enum(["percent", "icon", "both"]),
-  lowThresholdColor: z.string().optional(),
+  lowThresholdColor: HexColorSchema.optional(),
 });
 
 const BodyBatteryFieldSchema = BaseFieldSchema.extend({
@@ -92,10 +142,12 @@ const WeeklyDistanceFieldSchema = BaseFieldSchema.extend({
   type: z.literal("WEEKLY_DISTANCE"),
   sport: SportSchema,
   unit: z.enum(["km", "mi", "m", "yd"]),
+  // Append the unit after the value ("42.3 km"); off gives just "42.3"
+  showUnit: z.boolean().optional(),
   showIcon: z.boolean(),
   progressStyle: ProgressStyleSchema.optional(),
-  goal: z.number().optional(),
-  goalColor: z.string().optional(),
+  goal: z.number().finite().min(0).max(1000000).optional(),
+  goalColor: HexColorSchema.optional(),
 });
 
 const WeeklyDurationFieldSchema = BaseFieldSchema.extend({
@@ -108,13 +160,13 @@ const WeeklyGoalFieldSchema = BaseFieldSchema.extend({
   type: z.literal("WEEKLY_GOAL"),
   sport: SportSchema,
   metric: z.enum(["distance", "duration", "calories"]),
-  goal: z.number(),
-  unit: z.string(),
+  goal: z.number().finite().min(0).max(1000000),
+  unit: safeText(10),
   progressStyle: ProgressStyleSchema,
   colors: z.object({
-    background: z.string(),
-    fill: z.string(),
-    text: z.string(),
+    background: HexColorSchema,
+    fill: HexColorSchema,
+    text: HexColorSchema,
   }),
 });
 
@@ -162,14 +214,14 @@ const StressFieldSchema = BaseFieldSchema.extend({
 
 const CountdownFieldSchema = BaseFieldSchema.extend({
   type: z.literal("COUNTDOWN"),
-  targetDate: z.string(),
-  label: z.string(),
+  targetDate: IsoDateSchema,
+  label: safeText(32),
   format: z.enum(["days", "weeks", "daysAndHours"]),
 });
 
 const CustomTextFieldSchema = BaseFieldSchema.extend({
   type: z.literal("CUSTOM_TEXT"),
-  text: z.string(),
+  text: safeMultilineText(120),
 });
 
 const FloorsFieldSchema = BaseFieldSchema.extend({
@@ -255,23 +307,27 @@ export const FieldSchema = z.discriminatedUnion("type", [
 ]);
 
 export const BackgroundSchema = z.union([
-  z.object({ type: z.literal("solid"), color: z.string() }),
+  z.object({ type: z.literal("solid"), color: HexColorSchema }),
   z.object({
     type: z.literal("gradient"),
-    colorStart: z.string(),
-    colorEnd: z.string(),
-    angle: z.number(),
+    colorStart: HexColorSchema,
+    colorEnd: HexColorSchema,
+    angle: Angle,
   }),
-  z.object({ type: z.literal("image"), assetId: z.string() }),
+  z.object({ type: z.literal("image"), assetId: safeText(128) }),
 ]);
 
 export const LayoutConfigSchema = z.object({
   version: z.literal("1.0"),
   meta: z.object({
-    name: z.string(),
-    author: z.string().optional(),
-    createdAt: z.string(),
-    presetBase: z.string().optional(),
+    name: safeText(64),
+    author: safeText(64).optional(),
+    createdAt: safeText(40),
+    presetBase: safeText(40).optional(),
+    // Connect IQ application id (UUID). Kept stable per project so that
+    // re-exports update the installed face instead of adding a duplicate,
+    // and distinct across projects so they don't overwrite each other.
+    appId: z.string().uuid().optional(),
   }),
   device: z.object({
     id: z.enum([
@@ -286,16 +342,16 @@ export const LayoutConfigSchema = z.object({
       "vivoactive5",
     ]),
     shape: z.enum(["round", "square"]),
-    width: z.number(),
-    height: z.number(),
+    width: z.number().int().min(100).max(1000),
+    height: z.number().int().min(100).max(1000),
   }),
   display: z.object({
     theme: z.enum(["dark", "light", "amoled"]),
     alwaysOnMode: z.boolean(),
     background: BackgroundSchema,
-    accentColor: z.string().optional(),
+    accentColor: HexColorSchema.optional(),
   }),
-  fields: z.array(FieldSchema),
+  fields: z.array(FieldSchema).max(64),
 });
 
 export type LayoutConfig = z.infer<typeof LayoutConfigSchema>;
