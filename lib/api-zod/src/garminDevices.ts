@@ -37,6 +37,8 @@ export interface DeviceSpec {
   /** Connect IQ product id (monkeyc --device / manifest) */
   productId: string;
   shape: "round" | "square";
+  /** "mip": 64-colour reflective screen; "amoled": full colour, burn-in limits when always on */
+  panel: "mip" | "amoled";
   width: number;
   height: number;
   /** Line height in px of each built-in font, as reported by dc.getFontHeight() */
@@ -49,39 +51,39 @@ function heights(...h: number[]): Record<GarminFont, number> {
 
 export const DEVICE_SPECS: Record<DeviceId, DeviceSpec> = {
   forerunner165: {
-    label: "Forerunner 165", productId: "fr165", shape: "round", width: 390, height: 390,
+    label: "Forerunner 165", productId: "fr165", shape: "round", panel: "amoled", width: 390, height: 390,
     fontHeights: heights(30, 35, 45, 53, 61, 88, 109, 132, 152),
   },
   forerunner255m: {
-    label: "Forerunner 255 Music", productId: "fr255m", shape: "round", width: 260, height: 260,
+    label: "Forerunner 255 Music", productId: "fr255m", shape: "round", panel: "mip", width: 260, height: 260,
     fontHeights: heights(19, 29, 32, 37, 40, 45, 53, 89, 102),
   },
   forerunner265: {
-    label: "Forerunner 265", productId: "fr265", shape: "round", width: 416, height: 416,
+    label: "Forerunner 265", productId: "fr265", shape: "round", panel: "amoled", width: 416, height: 416,
     fontHeights: heights(34, 43, 50, 58, 67, 95, 117, 140, 162),
   },
   forerunner965: {
-    label: "Forerunner 965", productId: "fr965", shape: "round", width: 454, height: 454,
+    label: "Forerunner 965", productId: "fr965", shape: "round", panel: "amoled", width: 454, height: 454,
     fontHeights: heights(37, 47, 53, 61, 71, 103, 128, 152, 176),
   },
   fenix7: {
-    label: "Fenix 7", productId: "fenix7", shape: "round", width: 260, height: 260,
+    label: "Fenix 7", productId: "fenix7", shape: "round", panel: "mip", width: 260, height: 260,
     fontHeights: heights(19, 29, 32, 37, 40, 60, 73, 100, 114),
   },
   fenix7s: {
-    label: "Fenix 7S", productId: "fenix7s", shape: "round", width: 240, height: 240,
+    label: "Fenix 7S", productId: "fenix7s", shape: "round", panel: "mip", width: 240, height: 240,
     fontHeights: heights(19, 26, 29, 34, 37, 55, 67, 92, 105),
   },
   epix2: {
-    label: "Epix Gen 2", productId: "epix2", shape: "round", width: 416, height: 416,
+    label: "Epix Gen 2", productId: "epix2", shape: "round", panel: "amoled", width: 416, height: 416,
     fontHeights: heights(31, 42, 47, 55, 59, 88, 109, 147, 167),
   },
   venu3: {
-    label: "Venu 3", productId: "venu3", shape: "round", width: 454, height: 454,
+    label: "Venu 3", productId: "venu3", shape: "round", panel: "amoled", width: 454, height: 454,
     fontHeights: heights(35, 45, 50, 58, 67, 89, 116, 169, 197),
   },
   vivoactive5: {
-    label: "Vivoactive 5", productId: "vivoactive5", shape: "round", width: 390, height: 390,
+    label: "Vivoactive 5", productId: "vivoactive5", shape: "round", panel: "amoled", width: 390, height: 390,
     fontHeights: heights(32, 41, 48, 54, 63, 74, 99, 144, 169),
   },
 };
@@ -265,3 +267,35 @@ export function progressColors(field: {
     fill: (field.type === "WEEKLY_DISTANCE" && field.goalColor) || field.style.color,
   };
 }
+
+// ── Background image ─────────────────────────────────────────────────────────
+
+/** Where the background picture lands on a screen, in device px. */
+export interface BackgroundImageBox {
+  /** Top-left corner */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Box of a background picture `size` % of the screen width wide, keeping the
+ * aspect ratio of an `aspect` = height / width picture, centred on the screen
+ * and moved by `offsetX`/`offsetY` % of the screen. Shared by the editor
+ * (which renders the PNG at exactly width × height) and the generator.
+ */
+export function backgroundImageBox(
+  img: { size: number; offsetX: number; offsetY: number },
+  aspect: number,
+  screen: { width: number; height: number },
+): BackgroundImageBox {
+  const width = Math.max(1, Math.round((img.size / 100) * screen.width));
+  const height = Math.max(1, Math.round(width * aspect));
+  const cx = screen.width / 2 + (img.offsetX / 100) * screen.width;
+  const cy = screen.height / 2 + (img.offsetY / 100) * screen.height;
+  return { x: Math.round(cx - width / 2), y: Math.round(cy - height / 2), width, height };
+}
+
+/** Channel levels of the 64-colour palette of MIP screens (2 bits per channel). */
+export const MIP_LEVELS = [0x00, 0x55, 0xaa, 0xff] as const;

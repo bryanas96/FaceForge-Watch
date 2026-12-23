@@ -7,6 +7,7 @@ A visual watch face editor for Garmin watches. You build the layout in the brows
 ## Features
 
 - **Visual editor:** drag fields onto the face and adjust position, colour, size and progress indicators (bar, arc or ring). The preview uses each watch's real fonts and resolution.
+- **Background image:** a picture behind every field. Upload a PNG, JPEG, WebP or SVG, or start from the built-in art (Euler's identity, e<sup>iπ</sup> + 1). Size, position and opacity are adjustable. On 64-colour screens (Forerunner 255, Fenix 7) the preview is already reduced to the watch palette, with optional dithering for photos. On AMOLED watches the image is hidden in always-on mode, to respect Garmin's burn-in limits.
 - **7 ready-made layouts:** Minimalist, Sport, Triathlete, Tri Week, Outdoor, Health and Race Day.
 - **Export `.zip`:** downloads the complete Connect IQ project (manifest, source, resources) to open in VS Code with the Monkey C extension.
 - **Compile `.prg`:** the server runs Garmin's compiler and returns a file ready to copy to the watch.

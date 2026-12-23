@@ -6,7 +6,13 @@
 // still don't validate are dropped individually rather than losing the whole
 // design.
 
-import { FieldSchema, LayoutConfigSchema, type LayoutConfig, type Field } from "@/types/LayoutConfig";
+import {
+  BackgroundImageSchema,
+  FieldSchema,
+  LayoutConfigSchema,
+  type LayoutConfig,
+  type Field,
+} from "@/types/LayoutConfig";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const SHORT_HEX = /^#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])$/;
@@ -89,6 +95,10 @@ export function restoreLayout(raw: unknown): RestoreResult | null {
     display.background = bg;
   }
   if (display.accentColor !== undefined) display.accentColor = fixColor(display.accentColor, "#00AAFF");
+  // A background picture is all or nothing: drop it rather than lose the design
+  if (display.backgroundImage !== undefined && !BackgroundImageSchema.safeParse(display.backgroundImage).success) {
+    delete display.backgroundImage;
+  }
 
   const envelope = LayoutConfigSchema.omit({ fields: true }).safeParse({ ...raw, meta, display });
   if (!envelope.success) return null;

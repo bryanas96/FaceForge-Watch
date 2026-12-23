@@ -7,6 +7,7 @@ Editor visual de mostradores (watch faces) para relógios Garmin. Você monta o 
 ## O que ele faz
 
 - **Editor visual:** arraste campos para o mostrador, ajuste posição, cor, tamanho e indicadores de progresso (barra, arco ou anel). O preview usa as fontes e a resolução reais de cada relógio.
+- **Imagem de fundo:** uma imagem atrás de todos os campos. Envie um PNG, JPEG, WebP ou SVG, ou comece pela arte embutida (identidade de Euler, e<sup>iπ</sup> + 1). Tamanho, posição e opacidade são ajustáveis. Nas telas de 64 cores (Forerunner 255, Fenix 7) o preview já mostra a imagem reduzida à paleta do relógio, com pontilhado (dither) opcional para fotos. Nos relógios AMOLED a imagem some no modo sempre ligado, para respeitar os limites de burn-in da Garmin.
 - **7 modelos prontos:** Minimalist, Sport, Triathlete, Tri Week, Outdoor, Health e Race Day.
 - **Exportar `.zip`:** baixa o projeto Connect IQ completo (manifest, código-fonte, recursos), para abrir no VS Code com a extensão Monkey C.
 - **Compilar `.prg`:** o servidor roda o compilador da Garmin e devolve o arquivo pronto para copiar para o relógio.

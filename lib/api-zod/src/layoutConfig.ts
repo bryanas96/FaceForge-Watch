@@ -317,6 +317,79 @@ export const BackgroundSchema = z.union([
   z.object({ type: z.literal("image"), assetId: safeText(128) }),
 ]);
 
+// A picture drawn behind every field, on top of the background colour.
+// The editor renders `png` from `source` for the selected device: already at
+// the final pixel size, flattened onto the background colour, faded by
+// `opacity` and, on 64-colour (MIP) screens, reduced to the watch palette. The
+// generator ships `png` unchanged, so the editor preview is what the watch
+// draws. `source` is kept only so the editor can render it again (other size,
+// device or opacity); the generator never reads it.
+export const BACKGROUND_IMAGE_MAX_CHARS = 1_400_000;
+
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+/** Decodes whole 4-character groups of base64 (no padding expected). */
+function base64Bytes(s: string): number[] | null {
+  const out: number[] = [];
+  for (let i = 0; i + 4 <= s.length; i += 4) {
+    const v = [0, 1, 2, 3].map((k) => BASE64.indexOf(s[i + k]));
+    if (v.some((x) => x < 0)) return null;
+    out.push((v[0] << 2) | (v[1] >> 4), ((v[1] & 15) << 4) | (v[2] >> 2), ((v[2] & 3) << 6) | v[3]);
+  }
+  return out;
+}
+
+/**
+ * Pixel size of a base64 PNG data URL, read from its IHDR chunk, or null when
+ * it does not start like a PNG. Pure TS, so it runs in the browser and in Node.
+ */
+export function pngDataUrlSize(dataUrl: string): { width: number; height: number } | null {
+  const comma = dataUrl.indexOf(",");
+  if (comma < 0) return null;
+  const b = base64Bytes(dataUrl.slice(comma + 1, comma + 1 + 32)); // first 24 bytes
+  if (!b || b.length < 24) return null;
+  if (PNG_SIGNATURE.some((v, i) => b[i] !== v)) return null;
+  if (String.fromCharCode(b[12], b[13], b[14], b[15]) !== "IHDR") return null;
+  const u32 = (i: number) => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+  return { width: u32(16), height: u32(20) };
+}
+
+// The picture is rendered for one screen (at most 454 px), so anything far
+// bigger is not a FaceForge render.
+const DataUrlPng = z
+  .string()
+  .max(BACKGROUND_IMAGE_MAX_CHARS)
+  .regex(/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/, "Expected a base64 PNG data URL")
+  .refine((s) => {
+    const size = pngDataUrlSize(s);
+    return !!size && size.width >= 1 && size.height >= 1 && size.width <= 1000 && size.height <= 1000;
+  }, "Not a PNG of 1–1000 × 1–1000 px");
+
+const DataUrlImage = z
+  .string()
+  .max(BACKGROUND_IMAGE_MAX_CHARS)
+  .regex(
+    /^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/]+={0,2}$/,
+    "Expected a base64 PNG, JPEG, WebP or SVG data URL",
+  );
+
+export const BackgroundImageSchema = z.object({
+  name: safeText(64),
+  source: DataUrlImage,
+  png: DataUrlPng,
+  /** Width of the picture, in % of the screen width */
+  size: z.number().int().min(5).max(100),
+  /** Offset of the picture's centre from the screen centre, in % of the screen */
+  offsetX: z.number().int().min(-50).max(50),
+  offsetY: z.number().int().min(-50).max(50),
+  /** 100 = as is, lower fades it into the background colour */
+  opacity: z.number().int().min(5).max(100),
+  /** Floyd–Steinberg dithering when reducing to a 64-colour screen (photos) */
+  dither: z.boolean(),
+});
+
 export const LayoutConfigSchema = z.object({
   version: z.literal("1.0"),
   meta: z.object({
@@ -349,6 +422,7 @@ export const LayoutConfigSchema = z.object({
     theme: z.enum(["dark", "light", "amoled"]),
     alwaysOnMode: z.boolean(),
     background: BackgroundSchema,
+    backgroundImage: BackgroundImageSchema.optional(),
     accentColor: HexColorSchema.optional(),
   }),
   fields: z.array(FieldSchema).max(64),
@@ -359,5 +433,6 @@ export type Field = z.infer<typeof FieldSchema>;
 export type ProgressStyle = z.infer<typeof ProgressStyleSchema>;
 export type FieldStyle = z.infer<typeof FieldStyleSchema>;
 export type Background = z.infer<typeof BackgroundSchema>;
+export type BackgroundImage = z.infer<typeof BackgroundImageSchema>;
 export type DeviceId = "forerunner165" | "forerunner255m" | "forerunner265" | "forerunner965" | "fenix7" | "fenix7s" | "epix2" | "venu3" | "vivoactive5";
 export type Sport = "run" | "bike" | "swim" | "hike" | "ski" | "all";

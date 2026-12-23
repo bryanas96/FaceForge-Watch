@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { backgroundRenderKey, renderBackgroundPng } from "./background-image";
 import { LayoutConfig, Field, DEVICES, retargetLayout } from "@/types/LayoutConfig";
 import { PRESETS } from "./presets";
 import { restoreLayout } from "./restore-layout";
@@ -78,6 +79,7 @@ function loadInitialLayout(): LayoutConfig {
 // Loaded once per page: React may call state initialisers more than once
 // (StrictMode), and loading shows toasts and writes a backup.
 let initialLayout: LayoutConfig | null = null;
+let autosaveWarned = false;
 
 export function useFaceForge() {
   const [config, setConfig] = useState<LayoutConfig>(
@@ -88,10 +90,53 @@ export function useFaceForge() {
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(config));
+      try {
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(config));
+      } catch (e) {
+        // Quota exceeded (a big background picture): keep working, warn once
+        console.error("Autosave failed", e);
+        if (!autosaveWarned) {
+          autosaveWarned = true;
+          toast({
+            title: "Autosave failed",
+            description: "The design is too big for browser storage. Try a smaller background image.",
+            variant: "destructive",
+          });
+        }
+      }
     }, 500);
     return () => clearTimeout(timeout);
   }, [config]);
+
+  // The background picture's PNG is rendered for the current device, size,
+  // opacity and background colour; render it again whenever one changes.
+  const renderKey = backgroundRenderKey(config);
+  const renderedKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (renderKey === null || renderKey === renderedKey.current) return;
+    renderedKey.current = renderKey;
+    const img = config.display.backgroundImage!;
+    let cancelled = false;
+    renderBackgroundPng(config, img)
+      .then((png) => {
+        if (cancelled) return;
+        setConfig((prev) =>
+          prev.display.backgroundImage && backgroundRenderKey(prev) === renderKey
+            ? { ...prev, display: { ...prev.display, backgroundImage: { ...prev.display.backgroundImage, png } } }
+            : prev,
+        );
+      })
+      .catch((e) => {
+        console.error("Background image render failed", e);
+        toast({ title: "Couldn't render the background image", description: String(e?.message ?? e), variant: "destructive" });
+      });
+    return () => {
+      cancelled = true;
+      // Allow a retry if this render was superseded before it finished
+      if (renderedKey.current === renderKey) renderedKey.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [renderKey]);
 
   const updateConfig = useCallback((updates: Partial<LayoutConfig>) => {
     setConfig((prev) => ({ ...prev, ...updates }));

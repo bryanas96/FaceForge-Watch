@@ -7,6 +7,7 @@ export type {
   Field,
   FieldStyle,
   Background,
+  BackgroundImage,
   ProgressStyle,
   DeviceId,
   Sport,
@@ -36,6 +37,9 @@ export {
   progressBarTop,
   progressSweep,
   progressColors,
+  backgroundImageBox,
+  pngDataUrlSize,
+  BackgroundImageSchema,
 } from "@workspace/api-zod";
 export type { IconSport, ResolvedFont } from "@workspace/api-zod";
 
