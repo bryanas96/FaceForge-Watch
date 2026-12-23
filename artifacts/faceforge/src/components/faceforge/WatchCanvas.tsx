@@ -16,6 +16,8 @@ import {
   progressBarTop,
   progressSweep,
   progressColors,
+  backgroundImageBox,
+  pngDataUrlSize,
 } from "@/types/LayoutConfig";
 import { FIELD_ICONS } from "@/lib/field-icons";
 
@@ -399,6 +401,12 @@ export function WatchCanvas({
 
   const sortedFields = [...config.fields].sort((a, b) => a.zIndex - b.zIndex);
 
+  // Same box the generator uses, from the rendered PNG's own size
+  const bgImage = config.display.backgroundImage;
+  const bgPngSize = bgImage ? pngDataUrlSize(bgImage.png) : null;
+  const bgBox =
+    bgImage && bgPngSize ? backgroundImageBox(bgImage, bgPngSize.height / bgPngSize.width, config.device) : null;
+
   return (
     <div
       className="watch-glow"
@@ -469,6 +477,24 @@ export function WatchCanvas({
               position: "absolute",
               inset: 0,
               background: bg,
+            }}
+          />
+        )}
+
+        {bgImage && bgBox && (
+          // The PNG is already the watch's pixels: scale it without smoothing
+          <img
+            src={bgImage.png}
+            alt=""
+            draggable={false}
+            style={{
+              position: "absolute",
+              left: bgBox.x * scale,
+              top: bgBox.y * scale,
+              width: bgBox.width * scale,
+              height: bgBox.height * scale,
+              imageRendering: scale >= 1 ? "pixelated" : "auto",
+              pointerEvents: "none",
             }}
           />
         )}

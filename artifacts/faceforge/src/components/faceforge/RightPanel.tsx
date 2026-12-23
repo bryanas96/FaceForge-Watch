@@ -22,8 +22,13 @@ import {
   resolveGarminFont,
   isNumericOnlyField,
   PROGRESS_FIELD_TYPES,
+  DEVICE_SPECS,
+  BackgroundImageSchema,
+  type BackgroundImage,
 } from "@/types/LayoutConfig";
 import { FIELD_ICONS } from "@/lib/field-icons";
+import { Switch } from "@/components/ui/switch";
+import { BACKGROUND_ART, readImageFile, renderBackgroundPng } from "@/lib/background-image";
 
 interface RightPanelProps {
   config: LayoutConfig;
@@ -922,6 +927,161 @@ function FieldSpecificEditor({
   return null;
 }
 
+function PercentSlider({
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <>
+      <span className="text-xs text-muted-foreground w-9 text-right">{value}%</span>
+      <Slider
+        min={min}
+        max={max}
+        step={1}
+        value={[value]}
+        onValueChange={([v]) => onChange(v)}
+        className="w-24"
+      />
+    </>
+  );
+}
+
+// A picture behind every field (see lib/background-image.ts). Choosing one
+// renders its PNG right away so the layout is always exportable; later
+// changes are re-rendered by useFaceForge.
+function BackgroundImageSection({
+  config,
+  updateDisplay,
+}: {
+  config: LayoutConfig;
+  updateDisplay: (u: Partial<LayoutConfig["display"]>) => void;
+}) {
+  const img = config.display.backgroundImage;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const isMip = DEVICE_SPECS[config.device.id]?.panel === "mip";
+
+  const choose = async (name: string, source: string, defaults: Omit<BackgroundImage, "name" | "source" | "png">) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const draft: BackgroundImage = { name, source, png: "", ...defaults };
+      const png = await renderBackgroundPng(config, draft);
+      const next = { ...draft, png };
+      if (!BackgroundImageSchema.safeParse(next).success) {
+        throw new Error("The image is too large. Try a smaller file.");
+      }
+      updateDisplay({ backgroundImage: next });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const source = await readImageFile(file);
+      const base = file.name.replace(/\.[^.]+$/, "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 64) || "Image";
+      await choose(base, source, {
+        size: img?.size ?? 100,
+        offsetX: 0,
+        offsetY: 0,
+        opacity: img?.opacity ?? 100,
+        dither: !file.type.includes("svg") && !file.type.includes("png"),
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const set = (u: Partial<BackgroundImage>) => img && updateDisplay({ backgroundImage: { ...img, ...u } });
+
+  return (
+    <Section title="Background Image">
+      <Row label="Art">
+        <div className="flex gap-1 flex-wrap justify-end">
+          {BACKGROUND_ART.map((art) => (
+            <Button
+              key={art.id}
+              size="sm"
+              variant={img?.name === art.name ? "default" : "outline"}
+              className="h-6 px-2 text-xs"
+              disabled={busy}
+              onClick={() => choose(art.name, art.source(), art.defaults)}
+            >
+              {art.name}
+            </Button>
+          ))}
+        </div>
+      </Row>
+      <Row label="Upload">
+        <Button asChild size="sm" variant="outline" className="h-6 px-2 text-xs cursor-pointer" disabled={busy}>
+          <label>
+            {busy ? "Rendering…" : "Choose image…"}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+              disabled={busy}
+              className="sr-only"
+              onChange={(e) => {
+                void onFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </Button>
+      </Row>
+      {error && <p className="text-[11px] text-destructive">{error}</p>}
+      {img && (
+        <>
+          <Row label="Image">
+            <span className="text-xs truncate max-w-[110px]" title={img.name}>{img.name}</span>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-6 px-2 text-xs"
+              onClick={() => updateDisplay({ backgroundImage: undefined })}
+            >
+              <Trash2 className="w-3 h-3" />
+            </Button>
+          </Row>
+          <Row label="Size">
+            <PercentSlider value={img.size} min={5} max={100} onChange={(v) => set({ size: v })} />
+          </Row>
+          <Row label="Opacity">
+            <PercentSlider value={img.opacity} min={5} max={100} onChange={(v) => set({ opacity: v })} />
+          </Row>
+          <Row label="Move X">
+            <PercentSlider value={img.offsetX} min={-50} max={50} onChange={(v) => set({ offsetX: v })} />
+          </Row>
+          <Row label="Move Y">
+            <PercentSlider value={img.offsetY} min={-50} max={50} onChange={(v) => set({ offsetY: v })} />
+          </Row>
+          {isMip && (
+            <Row label="Dither">
+              <Switch checked={img.dither} onCheckedChange={(v) => set({ dither: v })} />
+            </Row>
+          )}
+          <p className="text-[11px] text-muted-foreground">
+            {isMip
+              ? "This screen shows 64 colours: the preview is already reduced to them. Turn on dither for photos."
+              : "Hidden while the watch is in always-on (low power) mode, to respect AMOLED burn-in limits."}
+          </p>
+        </>
+      )}
+    </Section>
+  );
+}
+
 function GlobalStylePanel({
   config,
   updateDisplay,
@@ -962,14 +1122,6 @@ function GlobalStylePanel({
                 {t}
               </Button>
             ))}
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-6 px-2 text-xs opacity-50 cursor-not-allowed"
-              title="Coming soon"
-            >
-              image
-            </Button>
           </div>
         </Row>
         {bg.type === "solid" && (
@@ -1014,6 +1166,8 @@ function GlobalStylePanel({
           </>
         )}
       </Section>
+      <Separator />
+      <BackgroundImageSection config={config} updateDisplay={updateDisplay} />
       <Separator />
       <Section title="Accent Color">
         <Row label="Color">

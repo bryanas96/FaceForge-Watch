@@ -29,7 +29,8 @@ app.use(
   }),
 );
 app.use(cors());
-app.use(express.json());
+// Layouts can carry a background picture (base64 PNG, see BackgroundImageSchema)
+app.use(express.json({ limit: "4mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
