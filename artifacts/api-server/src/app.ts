@@ -9,6 +9,15 @@ import { logger } from "./lib/logger";
 
 const app: Express = express();
 
+// Behind a reverse proxy, client IPs (used by the /api/compile rate limit)
+// come from X-Forwarded-For. Set TRUST_PROXY to the number of proxy hops,
+// e.g. 1; unset, the direct peer address is used, which is correct locally.
+const trustProxy = process.env["TRUST_PROXY"];
+if (trustProxy) {
+  const hops = Number(trustProxy);
+  app.set("trust proxy", Number.isInteger(hops) ? hops : trustProxy);
+}
+
 app.use(
   pinoHttp({
     logger,

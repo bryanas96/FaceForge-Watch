@@ -1,0 +1,108 @@
+{
+  "version": "1.0",
+  "meta": {
+    "name": "Triathlete",
+    "createdAt": "2026-12-23T12:07:20.625Z",
+    "presetBase": "triathlete"
+  },
+  "device": {
+    "id": "forerunner255m",
+    "shape": "round",
+    "width": 260,
+    "height": 260
+  },
+  "display": {
+    "theme": "amoled",
+    "alwaysOnMode": false,
+    "background": {
+      "type": "solid",
+      "color": "#000000"
+    }
+  },
+  "fields": [
+    {
+      "id": "field_time_3",
+      "x": 130,
+      "y": 60,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 32,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center"
+      },
+      "type": "TIME",
+      "format": "24h",
+      "showSeconds": false
+    },
+    {
+      "id": "field_dist_swim",
+      "x": 60,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 16,
+        "fontWeight": "bold",
+        "color": "#3b82f6",
+        "align": "center"
+      },
+      "type": "WEEKLY_DISTANCE",
+      "sport": "swim",
+      "unit": "km"
+    },
+    {
+      "id": "field_dist_bike",
+      "x": 130,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 16,
+        "fontWeight": "bold",
+        "color": "#f97316",
+        "align": "center"
+      },
+      "type": "WEEKLY_DISTANCE",
+      "sport": "bike",
+      "unit": "km"
+    },
+    {
+      "id": "field_dist_run",
+      "x": 200,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 16,
+        "fontWeight": "bold",
+        "color": "#10b981",
+        "align": "center"
+      },
+      "type": "WEEKLY_DISTANCE",
+      "sport": "run",
+      "unit": "km"
+    },
+    {
+      "id": "field_countdown",
+      "x": 130,
+      "y": 200,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 18,
+        "fontWeight": "bold",
+        "color": "#eab308",
+        "align": "center"
+      },
+      "type": "COUNTDOWN",
+      "targetDate": "2024-10-12",
+      "label": "IRONMAN",
+      "format": "days"
+    }
+  ]
+}

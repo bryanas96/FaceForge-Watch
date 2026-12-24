@@ -1,0 +1,117 @@
+{
+  "version": "1.0",
+  "meta": {
+    "name": "Outdoor",
+    "createdAt": "2026-12-23T12:07:20.625Z",
+    "presetBase": "outdoor"
+  },
+  "device": {
+    "id": "forerunner255m",
+    "shape": "round",
+    "width": 260,
+    "height": 260
+  },
+  "display": {
+    "theme": "dark",
+    "alwaysOnMode": false,
+    "background": {
+      "type": "solid",
+      "color": "#000000"
+    }
+  },
+  "fields": [
+    {
+      "id": "field_weather",
+      "x": 130,
+      "y": 50,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 16,
+        "fontWeight": "bold",
+        "color": "#38bdf8",
+        "align": "center"
+      },
+      "type": "WEATHER",
+      "show": [
+        "icon"
+      ],
+      "unit": "C"
+    },
+    {
+      "id": "field_temp",
+      "x": 190,
+      "y": 80,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 16,
+        "fontWeight": "bold",
+        "color": "#fb923c",
+        "align": "center"
+      },
+      "type": "TEMPERATURE",
+      "unit": "C"
+    },
+    {
+      "id": "field_sunrise",
+      "x": 60,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "normal",
+        "color": "#fbbf24",
+        "align": "center"
+      },
+      "type": "SUNRISE",
+      "show": "both"
+    },
+    {
+      "id": "field_uv",
+      "x": 200,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "normal",
+        "color": "#a78bfa",
+        "align": "center"
+      },
+      "type": "UV_INDEX"
+    },
+    {
+      "id": "field_batt",
+      "x": 200,
+      "y": 200,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "normal",
+        "color": "#10b981",
+        "align": "center"
+      },
+      "type": "BATTERY",
+      "displayAs": "both"
+    },
+    {
+      "id": "field_time_4",
+      "x": 130,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 42,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center"
+      },
+      "type": "TIME",
+      "format": "24h",
+      "showSeconds": false
+    }
+  ]
+}

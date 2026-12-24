@@ -1,0 +1,159 @@
+{
+  "version": "1.0",
+  "meta": {
+    "name": "Ação \"Tri\" \\ 🏊 */ x",
+    "createdAt": "2026-12-23T12:07:20.625Z",
+    "presetBase": "triweek"
+  },
+  "device": {
+    "id": "forerunner255m",
+    "shape": "round",
+    "width": 260,
+    "height": 260
+  },
+  "display": {
+    "theme": "dark",
+    "alwaysOnMode": false,
+    "background": {
+      "type": "solid",
+      "color": "#000000"
+    }
+  },
+  "fields": [
+    {
+      "id": "field_triweek_date",
+      "x": 130,
+      "y": 48,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#AAAAAA",
+        "align": "center",
+        "prefix": "🚴 "
+      },
+      "type": "DATE",
+      "format": "ddd DD MMM"
+    },
+    {
+      "id": "field_triweek_time",
+      "x": 130,
+      "y": 98,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 62,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "prefix": "\"\\",
+        "suffix": "ñ'é"
+      },
+      "type": "TIME",
+      "format": "24h",
+      "showSeconds": false
+    },
+    {
+      "id": "field_triweek_swim",
+      "x": 68,
+      "y": 168,
+      "zIndex": 1,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#00AAFF",
+        "align": "center"
+      },
+      "type": "WEEKLY_DISTANCE",
+      "sport": "swim",
+      "unit": "km",
+      "showUnit": false
+    },
+    {
+      "id": "field_triweek_bike",
+      "x": 130,
+      "y": 168,
+      "zIndex": 1,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFAA00",
+        "align": "center"
+      },
+      "type": "WEEKLY_DISTANCE",
+      "sport": "bike",
+      "unit": "km",
+      "showUnit": false
+    },
+    {
+      "id": "field_triweek_run",
+      "x": 192,
+      "y": 168,
+      "zIndex": 1,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#55FF55",
+        "align": "center"
+      },
+      "type": "WEEKLY_DISTANCE",
+      "sport": "run",
+      "unit": "km",
+      "showUnit": false
+    },
+    {
+      "id": "field_triweek_battery",
+      "x": 130,
+      "y": 222,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "bold",
+        "color": "#AAAAAA",
+        "align": "center"
+      },
+      "type": "BATTERY",
+      "displayAs": "percent"
+    },
+    {
+      "id": "edge_text",
+      "x": 130,
+      "y": 30,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center"
+      },
+      "type": "CUSTOM_TEXT",
+      "text": "Olá \"mundo\" \\n \\ */\n2ª linha 🏃 ${x}"
+    },
+    {
+      "id": "edge_cd",
+      "x": 130,
+      "y": 240,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center"
+      },
+      "type": "COUNTDOWN",
+      "targetDate": "2027-02-28",
+      "label": "Ironman \"70.3\" \\ */",
+      "format": "days"
+    }
+  ]
+}

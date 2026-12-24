@@ -1,0 +1,98 @@
+{
+  "version": "1.0",
+  "meta": {
+    "name": "Sport",
+    "createdAt": "2026-12-23T12:07:20.625Z",
+    "presetBase": "sport"
+  },
+  "device": {
+    "id": "forerunner255m",
+    "shape": "round",
+    "width": 260,
+    "height": 260
+  },
+  "display": {
+    "theme": "dark",
+    "alwaysOnMode": false,
+    "background": {
+      "type": "solid",
+      "color": "#000000"
+    }
+  },
+  "fields": [
+    {
+      "id": "field_hr_1",
+      "x": 60,
+      "y": 60,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 18,
+        "fontWeight": "bold",
+        "color": "#ef4444",
+        "align": "center"
+      },
+      "type": "HEART_RATE",
+      "showZone": false
+    },
+    {
+      "id": "field_steps_1",
+      "x": 200,
+      "y": 60,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 18,
+        "fontWeight": "bold",
+        "color": "#3b82f6",
+        "align": "center"
+      },
+      "type": "STEPS",
+      "showGoal": false
+    },
+    {
+      "id": "field_time_2",
+      "x": 130,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 56,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center"
+      },
+      "type": "TIME",
+      "format": "24h",
+      "showSeconds": false
+    },
+    {
+      "id": "field_tload_1",
+      "x": 130,
+      "y": 80,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "normal",
+        "color": "#AAAAAA",
+        "align": "center"
+      },
+      "type": "TRAINING_LOAD"
+    },
+    {
+      "id": "field_rectime_1",
+      "x": 130,
+      "y": 200,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 16,
+        "fontWeight": "bold",
+        "color": "#10b981",
+        "align": "center"
+      },
+      "type": "RECOVERY_TIME"
+    }
+  ]
+}

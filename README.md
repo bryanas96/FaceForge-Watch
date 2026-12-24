@@ -116,7 +116,10 @@ Commands (with Node 24 active, for example inside `mise exec node@24 --`):
 corepack pnpm@10 install
 corepack pnpm@10 run typecheck
 corepack pnpm@10 --filter @workspace/faceforge --filter @workspace/api-server run build
+corepack pnpm@10 run test
 ```
+
+`test` runs the API tests (`artifacts/api-server/src/__tests__`, a few seconds, no SDK needed): every fixture layout on every watch, hostile inputs, the background image, the HTTP routes and the compile limit. The fixtures in `__tests__/fixtures` are layouts that were compiled with the real SDK. To also compile a few projects with `monkeyc` (about 2 minutes, needs Java and the SDK), set `FACEFORGE_SDK_TESTS=1`.
 
 To work on the editor with hot reload, run the API (`artifacts/api-server`, port 8080) and `pnpm --filter @workspace/faceforge run dev` (port 5173). Vite forwards `/api` to the API.
 
@@ -129,5 +132,8 @@ To work on the editor with hot reload, run the API (`artifacts/api-server`, port
 | `CONNECTIQ_SDK_PATH` | SDK selected in the SDK Manager; `/opt/connectiq-sdk` on Linux |
 | `CONNECTIQ_KEY_PATH` | `~/.faceforge/developer_key.der` |
 | `STATIC_DIR` | `artifacts/faceforge/dist/public` |
+| `COMPILE_RATE_LIMIT` | `10`: compiles per client per minute (`0` turns it off) |
+| `COMPILE_MAX_CONCURRENT` | `2`: compiles running at once, each one is a Java process (`0` turns it off) |
+| `TRUST_PROXY` | unset. Behind a reverse proxy, the number of hops (e.g. `1`), so the limit sees the real client IP |
 
 On Linux, `scripts/setup-connectiq-sdk.sh` installs the SDK and generates the key.

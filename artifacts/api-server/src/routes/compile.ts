@@ -20,13 +20,22 @@ import { randomUUID } from "crypto";
 import { LayoutConfigSchema } from "../lib/layoutConfig.js";
 import { DEVICE_MAP, generateProjectFiles } from "./generate.js";
 import { MONKEYC_BIN, KEY_PATH, isSdkAvailable, monkeycCommand } from "../lib/sdk.js";
+import { createRequestGuard, envCount } from "../lib/rate-limit.js";
 
 const router: IRouter = Router();
 const execFileAsync = promisify(execFile);
 
 const COMPILE_TIMEOUT_MS = 60_000;
 
-router.post("/compile", async (req: Request, res: Response) => {
+// Each compile runs a JVM for seconds: limit how often one client may ask
+// and how many run at once. 0 disables a limit.
+export const compileGuard = createRequestGuard({
+  perWindow: envCount("COMPILE_RATE_LIMIT", 10),
+  windowMs: 60_000,
+  maxConcurrent: envCount("COMPILE_MAX_CONCURRENT", 2),
+});
+
+router.post("/compile", compileGuard, async (req: Request, res: Response) => {
   // Check SDK availability first — fail fast with a clear 503
   if (!isSdkAvailable()) {
     res.status(503).json({
