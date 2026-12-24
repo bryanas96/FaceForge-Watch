@@ -40,6 +40,11 @@ export {
   backgroundImageBox,
   pngDataUrlSize,
   BackgroundImageSchema,
+  FIELD_ICON_SHAPES,
+  FIELD_ICON_STROKE,
+  FILLED_FIELD_ICONS,
+  fieldIconKey,
+  inlineIconMetrics,
 } from "@workspace/api-zod";
 export type { IconSport, ResolvedFont } from "@workspace/api-zod";
 

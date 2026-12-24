@@ -18,8 +18,10 @@ import {
   progressColors,
   backgroundImageBox,
   pngDataUrlSize,
+  fieldIconKey,
+  inlineIconMetrics,
 } from "@/types/LayoutConfig";
-import { FIELD_ICONS } from "@/lib/field-icons";
+import { FieldIcon } from "./FieldIcon";
 
 const CANVAS_DISPLAY_SIZE = 340;
 
@@ -258,6 +260,10 @@ function FieldNode({ field, deviceId, scale, isSelected, onSelect, onDragEnd, on
     <SportIcon sport={fieldSport as FeaturedSport} size={stack.iconSize * scale} />
   ) : null;
 
+  // Icon beside the value (non-stacked fields), same key and size as the watch
+  const iconKey = hasSportIcon ? undefined : fieldIconKey(field as never);
+  const inlineIcon = inlineIconMetrics(font.height);
+
   // Only types the generator draws progress for (see PROGRESS_FIELD_TYPES)
   const progressStyle = PROGRESS_FIELD_TYPES.has(field.type)
     ? (field as { progressStyle?: ProgressStyle }).progressStyle
@@ -332,22 +338,21 @@ function FieldNode({ field, deviceId, scale, isSelected, onSelect, onDragEnd, on
               {sportIcon}
               <span>{label}</span>
             </span>
+          ) : iconKey ? (
+            // Icon + gap + value in one row, as the watch lays it out
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: inlineIcon.gap * scale,
+                verticalAlign: "top",
+              }}
+            >
+              <FieldIcon iconKey={iconKey} size={inlineIcon.size * scale} color={field.style.color} />
+              <span>{label}</span>
+            </span>
           ) : (
-            <>
-              {field.showIcon && FIELD_ICONS[field.type] && (
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    verticalAlign: "middle",
-                    marginRight: Math.max(2, field.style.fontSize * scale * 0.2),
-                  }}
-                >
-                  {FIELD_ICONS[field.type]}
-                </span>
-              )}
-              {label}
-            </>
+            label
           )}
         </span>
         {isSelected && (

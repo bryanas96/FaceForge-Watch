@@ -8,6 +8,7 @@ A visual watch face editor for Garmin watches. You build the layout in the brows
 
 - **Visual editor:** drag fields onto the face and adjust position, colour, size and progress indicators (bar, arc or ring). The preview uses each watch's real fonts and resolution.
 - **Background image:** a picture behind every field. Upload a PNG, JPEG, WebP or SVG, or start from the built-in art (Euler's identity, e<sup>iπ</sup> + 1). Size, position and opacity are adjustable. On 64-colour screens (Forerunner 255, Fenix 7) the preview is already reduced to the watch palette, with optional dithering for photos. On AMOLED watches the image is hidden in always-on mode, to respect Garmin's burn-in limits.
+- **Field icons:** 31 icons (heart rate, Body Battery, SpO2, sleep, floors…) drawn beside the value in the field's colour, identical in the preview and on the watch.
 - **7 ready-made layouts:** Minimalist, Sport, Triathlete, Tri Week, Outdoor, Health and Race Day.
 - **Export `.zip`:** downloads the complete Connect IQ project (manifest, source, resources) to open in VS Code with the Monkey C extension.
 - **Compile `.prg`:** the server runs Garmin's compiler and returns a file ready to copy to the watch.
@@ -108,6 +109,7 @@ Key files:
 
 - [lib/api-zod/src/layoutConfig.ts](lib/api-zod/src/layoutConfig.ts): the layout schema. Everything that reaches the generator goes through it.
 - [lib/api-zod/src/garminDevices.ts](lib/api-zod/src/garminDevices.ts): resolution, fonts and icons for each watch, plus the geometry of bars and arcs. The editor and the generator use the same values, so the preview matches the watch.
+- [lib/api-zod/src/fieldIcons.ts](lib/api-zod/src/fieldIcons.ts): the icons shown beside field values (from [Lucide](https://lucide.dev), ISC). The editor draws them as SVG and the generator exports the same shapes as bitmaps.
 - [artifacts/api-server/src/routes/generate.ts](artifacts/api-server/src/routes/generate.ts): the Monkey C generator.
 
 Commands (with Node 24 active, for example inside `mise exec node@24 --`):

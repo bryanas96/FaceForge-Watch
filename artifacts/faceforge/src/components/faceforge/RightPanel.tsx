@@ -24,9 +24,11 @@ import {
   PROGRESS_FIELD_TYPES,
   DEVICE_SPECS,
   BackgroundImageSchema,
+  FIELD_ICON_SHAPES,
+  fieldIconKey,
   type BackgroundImage,
 } from "@/types/LayoutConfig";
-import { FIELD_ICONS } from "@/lib/field-icons";
+import { FieldIcon } from "./FieldIcon";
 import { Switch } from "@/components/ui/switch";
 import { BACKGROUND_ART, readImageFile, renderBackgroundPng } from "@/lib/background-image";
 
@@ -305,11 +307,17 @@ function FieldStyleEditor({
             placeholder="e.g. bpm"
           />
         </Row>
-        {FIELD_ICONS[field.type] && (
+        {FIELD_ICON_SHAPES[field.type] && (
           <Row label="Show icon">
-            <span className="text-xs text-muted-foreground mr-1">
-              {FIELD_ICONS[field.type]}
-            </span>
+            {(() => {
+              // The icon this field would get (swim/bike/run use the sport icon above the value)
+              const key = fieldIconKey({ ...(field as never as { type: string; sport?: string }), showIcon: true });
+              return key ? (
+                <span className="mr-1 text-muted-foreground">
+                  <FieldIcon iconKey={key} size={16} color="currentColor" />
+                </span>
+              ) : null;
+            })()}
             <Button
               size="sm"
               variant={(field as unknown as Record<string, unknown>).showIcon ? "default" : "outline"}

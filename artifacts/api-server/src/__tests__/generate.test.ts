@@ -9,6 +9,11 @@ import {
   LayoutConfigSchema,
   backgroundImageBox,
   pngDataUrlSize,
+  FIELD_ICON_SHAPES,
+  fieldIconKey,
+  fieldIconSvg,
+  inlineIconMetrics,
+  resolveGarminFont,
 } from "@workspace/api-zod";
 import { generateProjectFiles, resolveAppId } from "../routes/generate.js";
 import { DEVICE_IDS, FIXTURE_NAMES, fixture, forDevice, text } from "./helpers.js";
@@ -154,6 +159,89 @@ describe("project identity", () => {
     config.meta.name = "  <>  ";
     const strings = text(generateProjectFiles(config)["resources/strings/strings.xml"]);
     assert.match(strings, /<string id="AppName">FaceForge Watch Face<\/string>/);
+  });
+});
+
+describe("field icons", () => {
+  const stress = () => LayoutConfigSchema.parse(fixture("stress"));
+
+  test("every field with showIcon gets an SVG drawable instead of a text label", () => {
+    const config = stress();
+    const files = generateProjectFiles(config);
+    const mc = text(files["source/WatchFace.mc"]);
+    const drawables = text(files["resources/drawables/drawables.xml"]);
+    // The old ASCII stand-ins ("HR 72", "BB 80") are gone
+    assert.doesNotMatch(mc, /timeValue = "[A-Z0-9]+ " \+ timeValue;/);
+
+    const order = [...config.fields].filter((f) => f.visible).sort((a, b) => a.zIndex - b.zIndex);
+    let withIcon = 0;
+    order.forEach((f, i) => {
+      const key = fieldIconKey(f as never);
+      const svg = files[`resources/drawables/field_icon_${i}.svg`];
+      assert.equal(!!svg, !!key, `field ${i} (${f.type})`);
+      if (!key) return;
+      withIcon++;
+      assert.match(drawables, new RegExp(`<bitmap id="FieldIcon${i}" filename="field_icon_${i}.svg"/>`));
+      assert.match(mc, new RegExp(`fieldIcon${i} = Ui.loadResource\\(Rez.Drawables.FieldIcon${i}\\);`));
+      assert.match(mc, new RegExp(`dc.drawBitmap\\([^;]+, fieldIcon${i}\\);`));
+      // Drawn in the field's text colour
+      assert.ok(text(svg).includes(`stroke="${f.style.color}"`), `${f.type} icon colour`);
+    });
+    assert.ok(withIcon >= 25, `only ${withIcon} icons in the stress layout`);
+  });
+
+  test("icons have a shape for every field type the editor offers them on", () => {
+    for (const type of ["HEART_RATE", "STEPS", "CALORIES", "BODY_BATTERY", "STRESS", "SPO2", "FLOORS", "SLEEP_SCORE", "RESPIRATION_RATE", "BLUETOOTH", "DO_NOT_DISTURB"]) {
+      assert.ok(FIELD_ICON_SHAPES[type]?.length, type);
+      const svg = fieldIconSvg(type, "#FF0000", 20);
+      assert.match(svg, /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" width="20" height="20" viewBox="0 0 24 24"/);
+      // Only the shapes the Connect IQ resource compiler is proven on
+      assert.doesNotMatch(svg, /<(rect|line|polyline|polygon|ellipse)\b/);
+    }
+  });
+
+  test("icon choice: swim/bike/run use the sport stack, hike/ski their own icon", () => {
+    assert.equal(fieldIconKey({ type: "HEART_RATE", showIcon: false }), undefined);
+    assert.equal(fieldIconKey({ type: "HEART_RATE", showIcon: true }), "HEART_RATE");
+    assert.equal(fieldIconKey({ type: "WEEKLY_DISTANCE", showIcon: true, sport: "run" }), undefined);
+    assert.equal(fieldIconKey({ type: "WEEKLY_DISTANCE", showIcon: true, sport: "hike" }), "hike");
+    assert.equal(fieldIconKey({ type: "WEEKLY_DURATION", showIcon: true, sport: "ski" }), "ski");
+    assert.equal(fieldIconKey({ type: "WEEKLY_DISTANCE", showIcon: true, sport: "all" }), "WEEKLY_DISTANCE");
+    assert.equal(fieldIconKey({ type: "CUSTOM_TEXT", showIcon: true }), undefined);
+  });
+
+  // One heart-rate field at (130, 130), aligned three ways in a 100 px box
+  function heartRate(align: "left" | "center" | "right") {
+    const config = LayoutConfigSchema.parse(fixture("minimalist"));
+    config.fields = [
+      {
+        id: "hr", type: "HEART_RATE", x: 130, y: 130, width: align === "center" ? undefined : 100,
+        zIndex: 1, visible: true, showIcon: true, showZone: false,
+        style: { fontSize: 20, fontWeight: "normal", color: "#FF4444", align },
+      } as never,
+    ];
+    const mc = text(generateProjectFiles(config)["source/WatchFace.mc"]);
+    const font = resolveGarminFont(config.device.id, 20, false);
+    return { mc, ...inlineIconMetrics(font.height), y: 130 };
+  }
+
+  test("centred: icon and value form one row centred on x", () => {
+    const { mc, size, gap, y } = heartRate("center");
+    assert.ok(mc.includes(`var rowLeft = 130 - (${size + gap} + textW) / 2;`));
+    assert.ok(mc.includes(`dc.drawBitmap(rowLeft, ${y - Math.round(size / 2)}, fieldIcon0);`));
+    assert.match(mc, new RegExp(`dc.drawText\\(rowLeft \\+ ${size + gap}, ${y}, [^,]+, timeValue, Gfx.TEXT_JUSTIFY_LEFT`));
+  });
+
+  test("left: the row starts at the box's left edge", () => {
+    const { mc, size, gap, y } = heartRate("left");
+    assert.ok(mc.includes(`dc.drawBitmap(80, ${y - Math.round(size / 2)}, fieldIcon0);`));
+    assert.match(mc, new RegExp(`dc.drawText\\(${80 + size + gap}, ${y}, [^,]+, timeValue, Gfx.TEXT_JUSTIFY_LEFT`));
+  });
+
+  test("right: the row ends at the box's right edge", () => {
+    const { mc, size, gap, y } = heartRate("right");
+    assert.ok(mc.includes(`dc.drawBitmap(${180 - size - gap} - textW, ${y - Math.round(size / 2)}, fieldIcon0);`));
+    assert.match(mc, new RegExp(`dc.drawText\\(180, ${y}, [^,]+, timeValue, Gfx.TEXT_JUSTIFY_RIGHT`));
   });
 });
 
