@@ -1,0 +1,101 @@
+{
+  "version": "1.0",
+  "meta": {
+    "name": "Race Day",
+    "createdAt": "2026-12-23T12:07:20.625Z",
+    "presetBase": "raceday"
+  },
+  "device": {
+    "id": "forerunner255m",
+    "shape": "round",
+    "width": 260,
+    "height": 260
+  },
+  "display": {
+    "theme": "dark",
+    "alwaysOnMode": false,
+    "background": {
+      "type": "solid",
+      "color": "#000000"
+    }
+  },
+  "fields": [
+    {
+      "id": "field_hr_2",
+      "x": 130,
+      "y": 50,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 22,
+        "fontWeight": "bold",
+        "color": "#ef4444",
+        "align": "center"
+      },
+      "type": "HEART_RATE",
+      "showZone": false
+    },
+    {
+      "id": "field_vo2max",
+      "x": 60,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#8b5cf6",
+        "align": "center"
+      },
+      "type": "VO2MAX",
+      "sport": "run"
+    },
+    {
+      "id": "field_count_2",
+      "x": 200,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 18,
+        "fontWeight": "bold",
+        "color": "#f59e0b",
+        "align": "center"
+      },
+      "type": "COUNTDOWN",
+      "targetDate": "2024-10-12",
+      "label": "RACE",
+      "format": "days"
+    },
+    {
+      "id": "field_tstat",
+      "x": 130,
+      "y": 210,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 16,
+        "fontWeight": "bold",
+        "color": "#10b981",
+        "align": "center"
+      },
+      "type": "TRAINING_STATUS"
+    },
+    {
+      "id": "field_time_6",
+      "x": 130,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 48,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center"
+      },
+      "type": "TIME",
+      "format": "24h",
+      "showSeconds": false
+    }
+  ]
+}

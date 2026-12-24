@@ -1,0 +1,1188 @@
+{
+  "version": "1.0",
+  "meta": {
+    "name": "Tom & Jerry <Stress> \"q\"",
+    "createdAt": "2026-12-20T00:00:00Z",
+    "appId": "0f8fad5b-d9cb-469f-a165-70867728950e"
+  },
+  "device": {
+    "id": "forerunner255m",
+    "shape": "round",
+    "width": 260,
+    "height": 260
+  },
+  "display": {
+    "theme": "dark",
+    "alwaysOnMode": false,
+    "background": {
+      "type": "gradient",
+      "colorStart": "#101010",
+      "colorEnd": "#303030",
+      "angle": 45
+    }
+  },
+  "fields": [
+    {
+      "id": "stress_TIME_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 0,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "TIME",
+      "format": "24h",
+      "showSeconds": false
+    },
+    {
+      "id": "stress_TIME_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "TIME",
+      "format": "12h",
+      "showSeconds": true
+    },
+    {
+      "id": "stress_DATE_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 2,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "DATE",
+      "format": "ddd DD MMM"
+    },
+    {
+      "id": "stress_DATE_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 3,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "DATE",
+      "format": "ddd DD MMM"
+    },
+    {
+      "id": "stress_ALARM_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 4,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "ALARM"
+    },
+    {
+      "id": "stress_ALARM_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 5,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "ALARM"
+    },
+    {
+      "id": "stress_SUNRISE_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 6,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "SUNRISE",
+      "show": "sunrise"
+    },
+    {
+      "id": "stress_SUNRISE_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 7,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "SUNRISE",
+      "show": "sunset"
+    },
+    {
+      "id": "stress_HEART_RATE_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 8,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "HEART_RATE",
+      "showZone": false
+    },
+    {
+      "id": "stress_HEART_RATE_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 9,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "HEART_RATE",
+      "showZone": false
+    },
+    {
+      "id": "stress_HRV_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 10,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "HRV"
+    },
+    {
+      "id": "stress_HRV_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 11,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "HRV"
+    },
+    {
+      "id": "stress_SPO2_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 12,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "SPO2"
+    },
+    {
+      "id": "stress_SPO2_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 13,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "SPO2"
+    },
+    {
+      "id": "stress_STRESS_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 14,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "STRESS"
+    },
+    {
+      "id": "stress_STRESS_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 15,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "STRESS"
+    },
+    {
+      "id": "stress_BODY_BATTERY_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 16,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "BODY_BATTERY"
+    },
+    {
+      "id": "stress_BODY_BATTERY_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 17,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "BODY_BATTERY"
+    },
+    {
+      "id": "stress_RESPIRATION_RATE_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 18,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "RESPIRATION_RATE"
+    },
+    {
+      "id": "stress_RESPIRATION_RATE_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 19,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "RESPIRATION_RATE"
+    },
+    {
+      "id": "stress_SLEEP_SCORE_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 20,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "SLEEP_SCORE"
+    },
+    {
+      "id": "stress_SLEEP_SCORE_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 21,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "SLEEP_SCORE"
+    },
+    {
+      "id": "stress_STEPS_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 22,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "STEPS",
+      "showGoal": false
+    },
+    {
+      "id": "stress_STEPS_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 23,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "STEPS",
+      "showGoal": false
+    },
+    {
+      "id": "stress_CALORIES_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 24,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "CALORIES"
+    },
+    {
+      "id": "stress_CALORIES_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 25,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "CALORIES"
+    },
+    {
+      "id": "stress_FLOORS_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 26,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "FLOORS"
+    },
+    {
+      "id": "stress_FLOORS_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 27,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "FLOORS"
+    },
+    {
+      "id": "stress_INTENSITY_MINUTES_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 28,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "INTENSITY_MINUTES"
+    },
+    {
+      "id": "stress_INTENSITY_MINUTES_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 29,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "INTENSITY_MINUTES"
+    },
+    {
+      "id": "stress_VO2MAX_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 30,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "VO2MAX",
+      "sport": "run"
+    },
+    {
+      "id": "stress_VO2MAX_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 31,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "VO2MAX",
+      "sport": "run"
+    },
+    {
+      "id": "stress_RECOVERY_TIME_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 32,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "RECOVERY_TIME"
+    },
+    {
+      "id": "stress_RECOVERY_TIME_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 33,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "RECOVERY_TIME"
+    },
+    {
+      "id": "stress_TRAINING_STATUS_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 34,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "TRAINING_STATUS"
+    },
+    {
+      "id": "stress_TRAINING_STATUS_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 35,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "TRAINING_STATUS"
+    },
+    {
+      "id": "stress_TRAINING_LOAD_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 36,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "TRAINING_LOAD"
+    },
+    {
+      "id": "stress_TRAINING_LOAD_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 37,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "TRAINING_LOAD"
+    },
+    {
+      "id": "stress_WEEKLY_DISTANCE_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 38,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "WEEKLY_DISTANCE",
+      "sport": "run",
+      "unit": "km"
+    },
+    {
+      "id": "stress_WEEKLY_DISTANCE_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 39,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "WEEKLY_DISTANCE",
+      "sport": "run",
+      "unit": "km"
+    },
+    {
+      "id": "stress_WEEKLY_DURATION_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 40,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "WEEKLY_DURATION",
+      "sport": "run",
+      "format": "hm"
+    },
+    {
+      "id": "stress_WEEKLY_DURATION_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 41,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "WEEKLY_DURATION",
+      "sport": "run",
+      "format": "hm"
+    },
+    {
+      "id": "stress_WEEKLY_GOAL_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 42,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "WEEKLY_GOAL",
+      "sport": "run",
+      "metric": "distance",
+      "goal": 50,
+      "unit": "km",
+      "progressStyle": {
+        "shape": "arc",
+        "radius": 30,
+        "thickness": 6,
+        "startAngle": 0,
+        "endAngle": 360
+      },
+      "colors": {
+        "background": "#333333",
+        "fill": "#4ADE80",
+        "text": "#FFFFFF"
+      }
+    },
+    {
+      "id": "stress_WEEKLY_GOAL_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 43,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "WEEKLY_GOAL",
+      "sport": "run",
+      "metric": "distance",
+      "goal": 50,
+      "unit": "km",
+      "progressStyle": {
+        "shape": "arc",
+        "radius": 30,
+        "thickness": 6,
+        "startAngle": 0,
+        "endAngle": 360
+      },
+      "colors": {
+        "background": "#333333",
+        "fill": "#4ADE80",
+        "text": "#FFFFFF"
+      }
+    },
+    {
+      "id": "stress_COUNTDOWN_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 44,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "COUNTDOWN",
+      "targetDate": "2027-01-22",
+      "label": "Event",
+      "format": "daysAndHours"
+    },
+    {
+      "id": "stress_COUNTDOWN_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 45,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "COUNTDOWN",
+      "targetDate": "2027-01-22",
+      "label": "Event",
+      "format": "weeks"
+    },
+    {
+      "id": "stress_WEATHER_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 46,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "WEATHER",
+      "show": [
+        "temp"
+      ],
+      "unit": "C"
+    },
+    {
+      "id": "stress_WEATHER_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 47,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "WEATHER",
+      "show": [
+        "temp"
+      ],
+      "unit": "C"
+    },
+    {
+      "id": "stress_TEMPERATURE_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 48,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "TEMPERATURE",
+      "unit": "C"
+    },
+    {
+      "id": "stress_TEMPERATURE_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 49,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "TEMPERATURE",
+      "unit": "C"
+    },
+    {
+      "id": "stress_UV_INDEX_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 50,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "UV_INDEX"
+    },
+    {
+      "id": "stress_UV_INDEX_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 51,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "UV_INDEX"
+    },
+    {
+      "id": "stress_HUMIDITY_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 52,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "HUMIDITY"
+    },
+    {
+      "id": "stress_HUMIDITY_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 53,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "HUMIDITY"
+    },
+    {
+      "id": "stress_BATTERY_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 54,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "BATTERY",
+      "displayAs": "both"
+    },
+    {
+      "id": "stress_BATTERY_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 55,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "BATTERY",
+      "displayAs": "icon"
+    },
+    {
+      "id": "stress_NOTIFICATIONS_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 56,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "NOTIFICATIONS"
+    },
+    {
+      "id": "stress_NOTIFICATIONS_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 57,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "NOTIFICATIONS"
+    },
+    {
+      "id": "stress_BLUETOOTH_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 58,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "BLUETOOTH"
+    },
+    {
+      "id": "stress_BLUETOOTH_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 59,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "BLUETOOTH"
+    },
+    {
+      "id": "stress_DO_NOT_DISTURB_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 60,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "pill"
+      },
+      "type": "DO_NOT_DISTURB"
+    },
+    {
+      "id": "stress_DO_NOT_DISTURB_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 61,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "circle",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "DO_NOT_DISTURB"
+    },
+    {
+      "id": "stress_CUSTOM_TEXT_0",
+      "x": 130,
+      "y": 130,
+      "zIndex": 62,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "roundedRect"
+      },
+      "type": "CUSTOM_TEXT",
+      "text": "Tom & \"Jerry\" <b>\n'x' \\ end"
+    },
+    {
+      "id": "stress_CUSTOM_TEXT_1",
+      "x": 130,
+      "y": 130,
+      "zIndex": 63,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center",
+        "backgroundShape": "none",
+        "prefix": "P:",
+        "suffix": " !"
+      },
+      "type": "CUSTOM_TEXT",
+      "text": "Tom & \"Jerry\" <b>\n'x' \\ end"
+    }
+  ]
+}

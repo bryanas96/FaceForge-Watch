@@ -1,0 +1,134 @@
+{
+  "version": "1.0",
+  "meta": {
+    "name": "Tri Week",
+    "createdAt": "2026-12-23T12:07:20.625Z",
+    "presetBase": "triweek"
+  },
+  "device": {
+    "id": "forerunner255m",
+    "shape": "round",
+    "width": 260,
+    "height": 260
+  },
+  "display": {
+    "theme": "dark",
+    "alwaysOnMode": false,
+    "background": {
+      "type": "solid",
+      "color": "#000000"
+    },
+    "backgroundImage": {
+      "name": "Euler's identity",
+      "source": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjcwMCIgdmlld0JveD0iMCAwIDE2MDAgNzAwIj4KICA8dGV4dCB4PSI4MCIgeT0iNTIwIiBmb250LWZhbWlseT0iJ0NhbWJyaWEgTWF0aCcsICdMYXRpbiBNb2Rlcm4gTWF0aCcsICdTVElYIFR3byBNYXRoJywgQ2FtYnJpYSwgJ1RpbWVzIE5ldyBSb21hbicsIHNlcmlmIiBmb250LXNpemU9IjQwMCIgZmlsbD0iI0ZGRkZGRiI+CiAgICA8dHNwYW4gZm9udC1zdHlsZT0iaXRhbGljIj5lPC90c3Bhbj48dHNwYW4gZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXNpemU9IjIzMCIgZHg9IjEwIiBkeT0iLTE5MCI+ac+APC90c3Bhbj48dHNwYW4gZHg9IjcwIiBkeT0iMTkwIj4rPC90c3Bhbj48dHNwYW4gZHg9IjcwIj4xPC90c3Bhbj4KICA8L3RleHQ+Cjwvc3ZnPg==",
+      "png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANAAAABKCAYAAADKWdpRAAAFIElEQVR4AeyaAW7kKhBER7ljTplD7qZGYuRgwLQBm8ZP+iXbuGnoR9f3KNqv1+v1z7u+v7//xfJeE/v30Zcy0O9ZrfXfz8/PWgVRzbQE3Bvo98szLVw2tj4B9waKj4ivT0yE55EE3Btoa5jt/Uho5F6CQJci3BtIFGQcSfcIAlcSWMJAVwJjLQhsCWCgLQ3uIWAkgIGMwAiHwJaAKwPpT9Y5bYsq3efm9xgvrcu7ngTmyeXKQC3YgkFacpTm8keMEp1137kykJpUshzHaONY9kLsegRcGSiHP2cqmWc7R3HSdkz3GktJ72Kl4jQWx/H8DAJLGCh1VFvzqMGlVFxuXLGld3qPILCsgXS0MoCk+zPamlDzW3JpPnq9XotBcGeg2qbONXs8f7HzpJyTBNQXQZYU7gxkKe4oNmcyzRNMXdHaBHTO0tkqH20gC7SS2Sx5iJ2HQItxQhWuDBQXbG3qeH6AwPVZBNQHUo+qXRmoR8EhR8l8veCGtVa5eq9D5yr1rMONgXoXboFYMpslD7H3ERjVP24MFKO3NvUogPG+ZntW3bFm2+PI/YTaR63h1kAtQErmE/CW3DPNXakWK1fVLlnnWeNdGKgVRMv8ktmssIm/hkDLeVt36MJAcVE0dUzk8PkRATKOdGWxLg1kARQDLZkvjrWsQ+x9BHRuUmoHOu9YqbizY9MbKAfmbMGWeQJviSf2egK5/tDZSaN3NL2BYgAWKDm4cU6e1yJg6ZHWyt0ZqKXgK8G27JO59QS2Z6p7qX52e+TUBmr5grTMDVhDDl2lMH7tldWOCMg00lHciPdTGkjNKqUKzo2nYnuMhfXuOqAeNZBjHIEpDTSi3LMG0DxpxJ7I6Z/AEAPp/9q1SiFUw5aUmhOPxfPj96nneI6eU3GMQSAQ6GagrWFC8pprmFcTSwwEZiPQbKBeBlCe2eA074cEyxM4bSA1vJQjpJ8/KeXiNV7Kp/cIArMROGWgUqMH0+QK1fvcO8Yh4I2AyUAyjpQqUsaQUu8sY7n8lhzEQuAqAtUGKjW21TjW+KtgsA4ErASqDNTTPNYN3hXPuhCoIXBoIMxTg5GYpxI4NFAODD/DcmQYfxKBooFKX58nQaJWCOQIZA1UMg9fnxxOxp9GIGkg5+Z52hlS740EkgYavZ+SQUevPWN+8RihXK0j1go5c2uuOr4zkEDkiuWnW44M408lsDPQ3SAw6d0nwPoWAn8MVPr6KKne95ByIQisQOCPge4viB1AwBeBj4H0ZfG19XV2q5+tI1QiNGI95SytueK7j4HuLk7wpbv38YT14dzvlKsMJOCj1a8kMkHgOgJvA/Hz7TrgrLQWgbeBSiXpy1N6/3nHDQQeSODQQA9kQskQqCbwxc+3alYEQmBHgC/QDgkDEKgngIHqWREJgR2Bt4F2owxAAAJVBDBQFSaCIJAmgIHSXBiFQBWByw3EX/2qzoUgJwQuM5CMIznhwjYfQqC1zEMD9Wj6OEf83FoE8yFwF4FDA7VsTEaR4hz886CYCM9eCXzVNLNMINUUqbigVHzNeql5jEGgBwH15lGempiQw/QFUuIjhcTxVcaR4nGeIXAVAfVu7VqKlY7i3wYa2djKLR1thPcQMBJIhqvpc0pOOBhM5dpOeRtIAyOafERO7RVBICYQGj0eH/Ec1tL1YyAt1KvhlUdSTgSBlQn8MZAKVeNLurdIc4Is84iFgGcCOwOFYoIZaq9hHlcI3EGgtk97x2UNdAcE1nwKgXXq/A8AAP//2SdDkgAAAAZJREFUAwBJ/5DsNhtsfQAAAABJRU5ErkJggg==",
+      "size": 80,
+      "offsetX": 0,
+      "offsetY": 0,
+      "opacity": 35,
+      "dither": false
+    }
+  },
+  "fields": [
+    {
+      "id": "field_triweek_date",
+      "x": 130,
+      "y": 48,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#AAAAAA",
+        "align": "center"
+      },
+      "type": "DATE",
+      "format": "ddd DD MMM"
+    },
+    {
+      "id": "field_triweek_time",
+      "x": 130,
+      "y": 98,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 62,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center"
+      },
+      "type": "TIME",
+      "format": "24h",
+      "showSeconds": false
+    },
+    {
+      "id": "field_triweek_swim",
+      "x": 68,
+      "y": 168,
+      "zIndex": 1,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#00AAFF",
+        "align": "center"
+      },
+      "type": "WEEKLY_DISTANCE",
+      "sport": "swim",
+      "unit": "km",
+      "showUnit": false
+    },
+    {
+      "id": "field_triweek_bike",
+      "x": 130,
+      "y": 168,
+      "zIndex": 1,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#FFAA00",
+        "align": "center"
+      },
+      "type": "WEEKLY_DISTANCE",
+      "sport": "bike",
+      "unit": "km",
+      "showUnit": false
+    },
+    {
+      "id": "field_triweek_run",
+      "x": 192,
+      "y": 168,
+      "zIndex": 1,
+      "visible": true,
+      "showIcon": true,
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "color": "#55FF55",
+        "align": "center"
+      },
+      "type": "WEEKLY_DISTANCE",
+      "sport": "run",
+      "unit": "km",
+      "showUnit": false
+    },
+    {
+      "id": "field_triweek_battery",
+      "x": 130,
+      "y": 222,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "bold",
+        "color": "#AAAAAA",
+        "align": "center"
+      },
+      "type": "BATTERY",
+      "displayAs": "percent"
+    }
+  ]
+}

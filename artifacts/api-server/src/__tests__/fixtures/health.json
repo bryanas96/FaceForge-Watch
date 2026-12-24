@@ -1,0 +1,110 @@
+{
+  "version": "1.0",
+  "meta": {
+    "name": "Health",
+    "createdAt": "2026-12-23T12:07:20.625Z",
+    "presetBase": "health"
+  },
+  "device": {
+    "id": "forerunner255m",
+    "shape": "round",
+    "width": 260,
+    "height": 260
+  },
+  "display": {
+    "theme": "dark",
+    "alwaysOnMode": false,
+    "background": {
+      "type": "solid",
+      "color": "#000000"
+    }
+  },
+  "fields": [
+    {
+      "id": "field_hrv",
+      "x": 69,
+      "y": 69,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "bold",
+        "color": "#10b981",
+        "align": "center"
+      },
+      "type": "HRV"
+    },
+    {
+      "id": "field_sleep",
+      "x": 191,
+      "y": 69,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "bold",
+        "color": "#8b5cf6",
+        "align": "center"
+      },
+      "type": "SLEEP_SCORE"
+    },
+    {
+      "id": "field_stress",
+      "x": 46,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "bold",
+        "color": "#f59e0b",
+        "align": "center"
+      },
+      "type": "STRESS"
+    },
+    {
+      "id": "field_spo2",
+      "x": 214,
+      "y": 130,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "bold",
+        "color": "#ef4444",
+        "align": "center"
+      },
+      "type": "SPO2"
+    },
+    {
+      "id": "field_body_batt",
+      "x": 130,
+      "y": 200,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 16,
+        "fontWeight": "bold",
+        "color": "#3b82f6",
+        "align": "center"
+      },
+      "type": "BODY_BATTERY"
+    },
+    {
+      "id": "field_time_5",
+      "x": 130,
+      "y": 103,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 41,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center"
+      },
+      "type": "TIME",
+      "format": "24h",
+      "showSeconds": false
+    }
+  ]
+}

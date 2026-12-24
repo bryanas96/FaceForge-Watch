@@ -1,0 +1,70 @@
+{
+  "version": "1.0",
+  "meta": {
+    "name": "Minimalist",
+    "createdAt": "2026-12-23T12:07:20.623Z",
+    "presetBase": "minimalist"
+  },
+  "device": {
+    "id": "forerunner255m",
+    "shape": "round",
+    "width": 260,
+    "height": 260
+  },
+  "display": {
+    "theme": "dark",
+    "alwaysOnMode": false,
+    "background": {
+      "type": "solid",
+      "color": "#000000"
+    }
+  },
+  "fields": [
+    {
+      "id": "field_time_1",
+      "x": 130,
+      "y": 110,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 48,
+        "fontWeight": "bold",
+        "color": "#FFFFFF",
+        "align": "center"
+      },
+      "type": "TIME",
+      "format": "24h",
+      "showSeconds": false
+    },
+    {
+      "id": "field_date_1",
+      "x": 130,
+      "y": 160,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 16,
+        "fontWeight": "normal",
+        "color": "#AAAAAA",
+        "align": "center"
+      },
+      "type": "DATE",
+      "format": "ddd DD MMM"
+    },
+    {
+      "id": "field_battery_1",
+      "x": 130,
+      "y": 210,
+      "zIndex": 1,
+      "visible": true,
+      "style": {
+        "fontSize": 14,
+        "fontWeight": "normal",
+        "color": "#1a8cff",
+        "align": "center"
+      },
+      "type": "BATTERY",
+      "displayAs": "both"
+    }
+  ]
+}
