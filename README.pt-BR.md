@@ -8,6 +8,7 @@ Editor visual de mostradores (watch faces) para relógios Garmin. Você monta o 
 
 - **Editor visual:** arraste campos para o mostrador, ajuste posição, cor, tamanho e indicadores de progresso (barra, arco ou anel). O preview usa as fontes e a resolução reais de cada relógio.
 - **Imagem de fundo:** uma imagem atrás de todos os campos. Envie um PNG, JPEG, WebP ou SVG, ou comece pela arte embutida (identidade de Euler, e<sup>iπ</sup> + 1). Tamanho, posição e opacidade são ajustáveis. Nas telas de 64 cores (Forerunner 255, Fenix 7) o preview já mostra a imagem reduzida à paleta do relógio, com pontilhado (dither) opcional para fotos. Nos relógios AMOLED a imagem some no modo sempre ligado, para respeitar os limites de burn-in da Garmin.
+- **Ícones nos campos:** 31 ícones (frequência cardíaca, Body Battery, SpO2, sono, andares…) desenhados ao lado do valor, na cor do campo, iguais no preview e no relógio.
 - **7 modelos prontos:** Minimalist, Sport, Triathlete, Tri Week, Outdoor, Health e Race Day.
 - **Exportar `.zip`:** baixa o projeto Connect IQ completo (manifest, código-fonte, recursos), para abrir no VS Code com a extensão Monkey C.
 - **Compilar `.prg`:** o servidor roda o compilador da Garmin e devolve o arquivo pronto para copiar para o relógio.
@@ -108,6 +109,7 @@ Arquivos principais:
 
 - [lib/api-zod/src/layoutConfig.ts](lib/api-zod/src/layoutConfig.ts): o schema do layout. Tudo o que chega ao gerador passa por ele.
 - [lib/api-zod/src/garminDevices.ts](lib/api-zod/src/garminDevices.ts): resolução, fontes e ícones de cada relógio, e a geometria das barras e arcos. Editor e gerador usam os mesmos valores, então o preview bate com o relógio.
+- [lib/api-zod/src/fieldIcons.ts](lib/api-zod/src/fieldIcons.ts): os ícones ao lado dos valores dos campos (do [Lucide](https://lucide.dev), ISC). O editor desenha em SVG e o gerador exporta as mesmas formas como bitmap.
 - [artifacts/api-server/src/routes/generate.ts](artifacts/api-server/src/routes/generate.ts): o gerador de Monkey C.
 
 Comandos (com Node 24 ativo, por exemplo dentro de `mise exec node@24 --`):
